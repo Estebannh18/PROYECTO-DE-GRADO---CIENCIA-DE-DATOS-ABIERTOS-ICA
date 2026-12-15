@@ -1,0 +1,83 @@
+# ICA Bucaramanga · Datos abiertos y predicción del recaudo
+
+Curaduría y publicación de datos abiertos sobre el Impuesto de Industria y Comercio (ICA) en el
+municipio de Bucaramanga, con una plataforma web de consulta y un experimento que mide el efecto
+de la calidad de los datos en el desempeño de modelos de *machine learning* para predecir el recaudo.
+
+Trabajo de grado — Tecnología en Desarrollo de Sistemas Informáticos, Unidades Tecnológicas de
+Santander (UTS). Grupo de Investigación en Ingeniería del Software (GRIIS). Propuesta 65-2026-188.
+
+**Pregunta de investigación.** ¿En qué medida la curaduría y estandarización de los datos del ICA
+influyen en el desempeño de modelos de *machine learning* para predecir su recaudo en Bucaramanga?
+
+## Componentes
+
+| Objetivo | Componente | Ubicación |
+|---|---|---|
+| OE1 · Caracterizar las fuentes | Inventario de fuentes y diagnóstico de calidad (Wang y Strong, 1996) | `notebooks/01–02`, `src/ica/curaduria/calidad.py` |
+| OE2 · Conjunto de datos abierto | Extracción asistida por LLM, limpieza, estandarización *tidy*, diccionario | `src/ica/extraccion`, `src/ica/curaduria`, `data/processed` |
+| OE3 · Plataforma web | Aplicación Streamlit: consulta, visualización, descarga y asistente RAG | `app/`, `src/ica/asistente` |
+| OE4 · Experimento predictivo | Mismos modelos sobre datos crudos y curados, validación temporal, MAE/RMSE/MAPE | `src/ica/modelado`, `scripts/ejecutar_experimento.py` |
+
+## Estructura del repositorio
+
+```
+├── app/                     Plataforma Streamlit
+│   ├── main.py              Punto de entrada y navegación
+│   ├── views/               Una vista por módulo (panorama, consulta, análisis, calidad, modelos, asistente)
+│   ├── components/          Componentes de interfaz, plantilla de gráficos y acceso a datos con caché
+│   └── assets/estilo.css    Sistema visual
+├── src/ica/                 Lógica del proyecto (importable, probada)
+│   ├── datos/               Esquema estandarizado y carga del conjunto
+│   ├── extraccion/          Lectura de acuerdos y extracción de tarifas con LLM (Groq)
+│   ├── curaduria/           Limpieza con trazabilidad e indicadores de calidad
+│   ├── modelado/            Modelos, métricas y protocolo de validación temporal
+│   └── asistente/           Recuperación (TF-IDF) y generación con LLM
+├── data/
+│   ├── raw/                 Insumos originales tal como se reciben (no se versionan)
+│   ├── interim/             Resultados intermedios (extracciones, índice RAG)
+│   ├── processed/           Conjunto de datos abierto publicado
+│   └── demo/                Datos sintéticos para desarrollo de la interfaz
+├── notebooks/               Análisis exploratorio y evidencias por fase
+├── scripts/                 Tareas ejecutables del pipeline
+├── reports/                 Métricas y figuras para el documento final
+└── tests/                   Pruebas unitarias
+```
+
+## Puesta en marcha
+
+Requiere Python 3.11 o superior.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # Windows  (source .venv/bin/activate en Linux/macOS)
+pip install -r requirements-dev.txt
+copy .env.example .env            # y completar GROQ_API_KEY
+```
+
+```bash
+python scripts/generar_datos_demo.py      # datos sintéticos mientras se curan los reales
+python scripts/ejecutar_experimento.py    # métricas del experimento en reports/metricas
+streamlit run app/main.py                 # plataforma en http://localhost:8501
+pytest                                    # pruebas
+```
+
+## Conjunto de datos
+
+| Archivo | Unidad de observación |
+|---|---|
+| `acuerdos.csv` | Norma municipal (acuerdo o decreto) |
+| `tarifas.csv` | Actividad económica × periodo de vigencia |
+| `recaudo.csv` | Periodo × concepto de ingreso × fuente |
+
+El diccionario completo se publica en `data/processed/` junto a los CSV y se genera
+desde el esquema con `python scripts/generar_diccionario.py`.
+
+## Autores
+
+Juan Esteban Hernández Esparza · Smichell Steve Contreras Ortiz
+Directora: Yuli Andrea Álvarez Pizarro · Codirectora: Sandra Milena López Ortiz
+
+## Licencia
+
+Código bajo licencia MIT. Conjunto de datos bajo CC BY 4.0.

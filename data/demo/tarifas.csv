@@ -1,0 +1,41 @@
+id_norma,codigo_actividad,descripcion_actividad,sector,tarifa_por_mil,vigencia_inicio,vigencia_fin,articulo,metodo_extraccion,validado
+DEMO-ACU-01,101,Producción de alimentos,industrial,4.0,2008,2017.0,,llm,True
+DEMO-ACU-02,101,Producción de alimentos,industrial,4.0,2018,,,manual,True
+DEMO-ACU-01,102,Fabricación de calzado y marroquinería,industrial,3.5,2008,2017.0,,llm,True
+DEMO-ACU-02,102,Fabricación de calzado y marroquinería,industrial,4.5,2018,,,manual,True
+DEMO-ACU-01,103,Fabricación de prendas de vestir,industrial,3.5,2008,2017.0,,llm,True
+DEMO-ACU-02,103,Fabricación de prendas de vestir,industrial,4.0,2018,,,llm,True
+DEMO-ACU-01,104,Industria metalmecánica,industrial,5.0,2008,2017.0,,llm,True
+DEMO-ACU-02,104,Industria metalmecánica,industrial,5.0,2018,,,llm,True
+DEMO-ACU-01,105,Demás actividades industriales,industrial,6.0,2008,2017.0,,manual,True
+DEMO-ACU-02,105,Demás actividades industriales,industrial,6.0,2018,,,llm,True
+DEMO-ACU-01,201,Venta de alimentos y productos agrícolas,comercial,4.0,2008,2017.0,,llm,True
+DEMO-ACU-02,201,Venta de alimentos y productos agrícolas,comercial,5.0,2018,,,llm,True
+DEMO-ACU-01,202,Venta de textiles y prendas de vestir,comercial,5.0,2008,2017.0,,manual,True
+DEMO-ACU-02,202,Venta de textiles y prendas de vestir,comercial,5.0,2018,,,manual,True
+DEMO-ACU-01,203,Venta de combustibles,comercial,8.0,2008,2017.0,,llm,True
+DEMO-ACU-02,203,Venta de combustibles,comercial,8.5,2018,,,llm,True
+DEMO-ACU-01,204,Venta de vehículos y repuestos,comercial,7.0,2008,2017.0,,llm,True
+DEMO-ACU-02,204,Venta de vehículos y repuestos,comercial,7.0,2018,,,llm,True
+DEMO-ACU-01,205,Venta de medicamentos,comercial,4.0,2008,2017.0,,llm,True
+DEMO-ACU-02,205,Venta de medicamentos,comercial,4.0,2018,,,llm,True
+DEMO-ACU-01,206,Demás actividades comerciales,comercial,8.0,2008,2017.0,,llm,True
+DEMO-ACU-02,206,Demás actividades comerciales,comercial,8.5,2018,,,manual,True
+DEMO-ACU-01,301,Restaurantes y cafeterías,servicios,7.0,2008,2017.0,,llm,True
+DEMO-ACU-02,301,Restaurantes y cafeterías,servicios,8.0,2018,,,llm,True
+DEMO-ACU-01,302,Transporte de pasajeros y carga,servicios,6.0,2008,2017.0,,llm,True
+DEMO-ACU-02,302,Transporte de pasajeros y carga,servicios,6.5,2018,,,llm,True
+DEMO-ACU-01,303,Servicios de salud,servicios,5.0,2008,2017.0,,llm,True
+DEMO-ACU-02,303,Servicios de salud,servicios,6.0,2018,,,llm,True
+DEMO-ACU-01,304,Educación privada,servicios,4.0,2008,2017.0,,llm,True
+DEMO-ACU-02,304,Educación privada,servicios,4.5,2018,,,llm,True
+DEMO-ACU-01,305,Consultoría profesional,servicios,8.0,2008,2017.0,,llm,True
+DEMO-ACU-02,305,Consultoría profesional,servicios,9.0,2018,,,manual,True
+DEMO-ACU-01,306,Servicios de telecomunicaciones,servicios,10.0,2008,2017.0,,llm,True
+DEMO-ACU-02,306,Servicios de telecomunicaciones,servicios,10.0,2018,,,llm,True
+DEMO-ACU-01,307,Demás actividades de servicios,servicios,9.0,2008,2017.0,,manual,True
+DEMO-ACU-02,307,Demás actividades de servicios,servicios,9.0,2018,,,manual,True
+DEMO-ACU-01,401,Bancos y corporaciones financieras,financiero,5.0,2008,2017.0,,llm,True
+DEMO-ACU-02,401,Bancos y corporaciones financieras,financiero,6.0,2018,,,llm,True
+DEMO-ACU-01,402,Compañías de seguros,financiero,5.0,2008,2017.0,,llm,True
+DEMO-ACU-02,402,Compañías de seguros,financiero,5.0,2018,,,llm,True
