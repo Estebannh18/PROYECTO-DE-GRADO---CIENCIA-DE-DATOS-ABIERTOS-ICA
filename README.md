@@ -62,6 +62,24 @@ streamlit run app/main.py                 # plataforma en http://localhost:8501
 pytest                                    # pruebas
 ```
 
+### Fase 1 · Caracterización y diagnóstico de fuentes
+
+Las fuentes originales no se versionan. Se ubican así antes de ejecutar:
+
+| Ruta | Contenido |
+|---|---|
+| `data/raw/matrices/matriz_ica_con_errores.xlsx` | Matriz normativa del macroproyecto DIE-PI-001-126 |
+| `data/raw/matrices/matriz_ica_curada_verificada.xlsx` | Muestra verificada (hoja Principios, 22 municipios) |
+| `data/raw/acuerdos/*.pdf` | Acuerdos y decretos municipales (`<DANE>_<TIPO>-<n>_<año>.pdf`) |
+
+```bash
+python scripts/descargar_referencias.py   # DIVIPOLA (DANE) desde datos.gov.co
+python scripts/diagnosticar_fuentes.py    # inventario, reglas de calidad y comparación → reports/fase1
+```
+
+Los resultados se analizan en `notebooks/01_inventario_fuentes.ipynb` y
+`notebooks/02_diagnostico_calidad.ipynb`; las figuras quedan en `reports/figuras/`.
+
 ## Conjunto de datos
 
 | Archivo | Unidad de observación |

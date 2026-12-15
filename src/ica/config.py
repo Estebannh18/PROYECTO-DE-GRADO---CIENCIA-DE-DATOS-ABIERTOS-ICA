@@ -15,6 +15,8 @@ DIR_RAW = DIR_DATOS / "raw"
 DIR_INTERIM = DIR_DATOS / "interim"
 DIR_PROCESSED = DIR_DATOS / "processed"
 DIR_DEMO = DIR_DATOS / "demo"
+DIR_EXTERNAL = DIR_DATOS / "external"
+DIR_MATRICES = DIR_RAW / "matrices"
 
 DIR_ACUERDOS = DIR_RAW / "acuerdos"
 DIR_REPORTES = RAIZ / "reports"
