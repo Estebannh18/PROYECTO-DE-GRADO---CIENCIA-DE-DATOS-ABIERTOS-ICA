@@ -373,7 +373,46 @@ def reglas_tarifas(hoja: HojaMatriz) -> list[dict]:
                     mn.astype(str) + " > " + mx.astype(str),
                 )
             )
+    out.append(ausencia_tarifa(hoja))
     return [x for x in out if x]
+
+
+def formas_ausencia_tarifa(hoja: HojaMatriz) -> pd.Series:
+    """Cuenta las celdas de tarifa que expresan "sin tarifa" y cómo se escribió cada una.
+
+    En la matriz conviven 0, vacío, N/A, NG, BG y N para lo que podría ser la misma idea.
+    """
+    cols = columnas_tarifa(hoja.campos)
+    if not cols:
+        return pd.Series(dtype=int)
+    valores = hoja.datos[cols].stack(future_stack=True)
+
+    def forma(v: object) -> str | None:
+        if _vacio(v):
+            return "(vacío)"
+        texto = str(v).strip()
+        try:
+            return "0" if float(texto.replace(",", ".")) == 0 else None
+        except ValueError:
+            return texto.upper()
+
+    return valores.map(forma).dropna().value_counts()
+
+
+def ausencia_tarifa(hoja: HojaMatriz) -> dict | None:
+    formas = formas_ausencia_tarifa(hoja)
+    if len(formas) < 2:
+        return None
+    total = len(hoja.datos) * len(columnas_tarifa(hoja.campos))
+    return {
+        "hoja": hoja.nombre,
+        "dimension": REPRESENTACION,
+        "regla": "Ausencia de tarifa codificada de varias formas (0, vacío, N/A, NG, BG…)",
+        "columna": "(columnas de tarifa)",
+        "registros": int(formas.sum()),
+        "total": total,
+        "ejemplos": "; ".join(f"{k}: {v}" for k, v in formas.items()),
+    }
 
 
 def diagnosticar(

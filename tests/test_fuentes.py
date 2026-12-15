@@ -8,7 +8,12 @@ import pandas as pd
 import pytest
 from openpyxl import Workbook
 
-from ica.curaduria.diagnostico import comparar_con_verificada, diagnosticar, tipo_diferencia
+from ica.curaduria.diagnostico import (
+    comparar_con_verificada,
+    diagnosticar,
+    formas_ausencia_tarifa,
+    tipo_diferencia,
+)
 from ica.fuentes.matriz_normativa import leer_hoja, slug
 
 DIVIPOLA = pd.DataFrame(
@@ -179,3 +184,16 @@ def test_comparacion_por_codigo_dane(original, tmp_path):
     medellin = detalle[detalle["codigo_dane"] == 5001].set_index("columna")["tipo"]
     assert medellin["principios__autonomia"] == "Valor distinto"
     assert medellin["construccion__minimo"] == "Mismo número, distinto formato"
+
+
+def test_ausencia_de_tarifa_en_varias_formas(tmp_path):
+    ruta = _libro(
+        tmp_path / "ausencia.xlsx",
+        [
+            [1, 68001, "Santander", "Bucaramanga", "Decreto 0040 de 2022", 2022, "Si", "Si", 0, 0],
+            [2, 5001, "Antioquia", "Medellín", "Acuerdo 93 de 2023", 2023, "Si", "Si", "N/A", "NG"],
+            [3, 15425, "Boyacá", "Macanal", "Acuerdo 5 de 2020", 2020, "Si", "Si", 4, None],
+        ],
+    )
+    formas = formas_ausencia_tarifa(leer_hoja(ruta, "Tarifas"))
+    assert formas.to_dict() == {"0": 2, "N/A": 1, "NG": 1, "(vacío)": 1}

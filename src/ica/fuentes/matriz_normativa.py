@@ -137,7 +137,11 @@ def _nombres(grupos: pd.Series, campos: pd.Series) -> pd.DataFrame:
 
 
 def leer_hoja(ruta: Path | str, hoja: str) -> HojaMatriz:
-    crudo = pd.read_excel(ruta, sheet_name=hoja, header=None, dtype=object)
+    # keep_default_na=False: textos como "N/A" o "NA" son datos de la fuente y no deben
+    # convertirse en nulos al leer; solo las celdas realmente vacías quedan como NaN.
+    crudo = pd.read_excel(
+        ruta, sheet_name=hoja, header=None, dtype=object, keep_default_na=False, na_values=[""]
+    )
     i_campos = _fila_campos(crudo)
     grupos = crudo.iloc[i_campos - 1] if i_campos > 0 else pd.Series([None] * crudo.shape[1])
     columnas = _nombres(grupos, crudo.iloc[i_campos])

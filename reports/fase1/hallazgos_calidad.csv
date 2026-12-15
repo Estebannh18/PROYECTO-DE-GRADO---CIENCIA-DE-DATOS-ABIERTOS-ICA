@@ -604,32 +604,39 @@ Tarifas,Representación,Artículo/página como texto libre,tarifas_actividades_e
 Tarifas,Representación,Artículo/página como texto libre,tarifas_actividades_economicas__pag,70,508,'35-56'; '50-56'; '31-34',13.78
 Tarifas,Representación,Artículo/página como texto libre,tarifas_de_ica_e_commerce__art,61,508,'No aplica',12.01
 Tarifas,Representación,Artículo/página como texto libre,tarifas_de_ica_e_commerce__pag,61,508,'No aplica',12.01
-Tarifas,Exactitud,Tarifa no numérica,agricultura_ganaderia_caza_silvicultura_y_pesca__minimo,36,508,'NG'; 'BG',7.09
+Tarifas,Exactitud,Tarifa no numérica,agricultura_ganaderia_caza_silvicultura_y_pesca__minimo,66,508,'N/A'; 'NA'; 'NG',12.99
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),agricultura_ganaderia_caza_silvicultura_y_pesca__minimo,175,508,'San Jose de Ure'; 'Canalete'; 'Cerete',34.45
-Tarifas,Exactitud,Tarifa no numérica,agricultura_ganaderia_caza_silvicultura_y_pesca__maximo,16,508,'NG',3.15
+Tarifas,Exactitud,Tarifa no numérica,agricultura_ganaderia_caza_silvicultura_y_pesca__maximo,45,508,'N/A'; 'NA'; 'NG',8.86
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),agricultura_ganaderia_caza_silvicultura_y_pesca__maximo,157,508,'San Jose de Ure'; 'Canalete'; 'Cerete',30.91
-Tarifas,Exactitud,Tarifa no numérica,explotacion_de_minas_y_canteras__minimo,2,508,'NG',0.39
+Tarifas,Exactitud,Tarifa no numérica,explotacion_de_minas_y_canteras__minimo,23,508,'N/A'; 'NA'; 'NG',4.53
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),explotacion_de_minas_y_canteras__minimo,2,508,17; 0.03,0.39
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),explotacion_de_minas_y_canteras__minimo,101,508,'Sahagún'; 'San Jose de Ure'; 'Canalete',19.88
-Tarifas,Exactitud,Tarifa no numérica,explotacion_de_minas_y_canteras__maximo,2,508,'NG',0.39
+Tarifas,Exactitud,Tarifa no numérica,explotacion_de_minas_y_canteras__maximo,23,508,'N/A'; 'NA'; 'NG',4.53
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),explotacion_de_minas_y_canteras__maximo,3,508,17; 0.03; 40,0.59
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),explotacion_de_minas_y_canteras__maximo,96,508,'Sahagún'; 'San Jose de Ure'; 'Canalete',18.9
+Tarifas,Exactitud,Tarifa no numérica,industrias_manufactureras__minimo,1,508,'N/A',0.2
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),industrias_manufactureras__minimo,3,508,0.05; 0.8; 1,0.59
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),industrias_manufactureras__minimo,21,508,'Canalete'; 'Ciénaga de Oro'; 'Montelibano',4.13
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),industrias_manufactureras__maximo,2,508,17; 0.07,0.39
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),industrias_manufactureras__maximo,20,508,'Canalete'; 'Ciénaga de Oro'; 'Montelibano',3.94
 Tarifas,Representación,Tarifa almacenada como texto,suministro_de_electricidad_gas_vapor_y_aire_acondicionado__minimo,1,508,'7.2',0.2
+Tarifas,Exactitud,Tarifa no numérica,suministro_de_electricidad_gas_vapor_y_aire_acondicionado__minimo,4,508,'NA',0.79
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),suministro_de_electricidad_gas_vapor_y_aire_acondicionado__minimo,6,508,1,1.18
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),suministro_de_electricidad_gas_vapor_y_aire_acondicionado__minimo,97,508,'San Jose de Ure'; 'Canalete'; 'Ciénaga de Oro',19.09
+Tarifas,Exactitud,Tarifa no numérica,suministro_de_electricidad_gas_vapor_y_aire_acondicionado__maximo,4,508,'NA',0.79
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),suministro_de_electricidad_gas_vapor_y_aire_acondicionado__maximo,97,508,'San Jose de Ure'; 'Canalete'; 'Ciénaga de Oro',19.09
 Tarifas,Representación,Tarifa almacenada como texto,distribucion_de_agua_evacuacion_y_tratamiento_de_aguas_residuales_gestion_de_desechos_y_actividades__minimo,1,508,'7.2',0.2
+Tarifas,Exactitud,Tarifa no numérica,distribucion_de_agua_evacuacion_y_tratamiento_de_aguas_residuales_gestion_de_desechos_y_actividades__minimo,5,508,'NA',0.98
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),distribucion_de_agua_evacuacion_y_tratamiento_de_aguas_residuales_gestion_de_desechos_y_actividades__minimo,111,508,'San Jose de Ure'; 'Canalete'; 'Ciénaga de Oro',21.85
 Tarifas,Representación,Tarifa almacenada como texto,distribucion_de_agua_evacuacion_y_tratamiento_de_aguas_residuales_gestion_de_desechos_y_actividades__maximo,1,508,'6.5',0.2
+Tarifas,Exactitud,Tarifa no numérica,distribucion_de_agua_evacuacion_y_tratamiento_de_aguas_residuales_gestion_de_desechos_y_actividades__maximo,5,508,'NA',0.98
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),distribucion_de_agua_evacuacion_y_tratamiento_de_aguas_residuales_gestion_de_desechos_y_actividades__maximo,111,508,'San Jose de Ure'; 'Canalete'; 'Ciénaga de Oro',21.85
 Tarifas,Representación,Tarifa almacenada como texto,construccion__minimo,2,508,'4.8'; '9.9',0.39
+Tarifas,Exactitud,Tarifa no numérica,construccion__minimo,1,508,'NA',0.2
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),construccion__minimo,1,508,16,0.2
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),construccion__minimo,68,508,'San Jose de Ure'; 'La Apartada'; 'Lorica',13.39
 Tarifas,Representación,Tarifa almacenada como texto,construccion__maximo,1,508,'9.9',0.2
+Tarifas,Exactitud,Tarifa no numérica,construccion__maximo,1,508,'NA',0.2
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),construccion__maximo,2,508,16; 19,0.39
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),construccion__maximo,67,508,'San Jose de Ure'; 'La Apartada'; 'Lorica',13.19
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),comercio_al_por_mayor_y_al_por_menor_reparacion_de_vehiculos_automotores_y_motocicletas__minimo,53,508,'San Jose de Ure'; 'Canalete'; 'La Apartada',10.43
@@ -643,47 +650,60 @@ Tarifas,Representación,Tarifa almacenada como texto,alojamiento_y_servicios_de_
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),alojamiento_y_servicios_de_comida__minimo,40,508,'Canalete'; 'Ciénaga de Oro'; 'Planeta Rica',7.87
 Tarifas,Representación,Tarifa almacenada como texto,alojamiento_y_servicios_de_comida__maximo,1,508,'9.9',0.2
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),alojamiento_y_servicios_de_comida__maximo,40,508,'Canalete'; 'Ciénaga de Oro'; 'Planeta Rica',7.87
+Tarifas,Exactitud,Tarifa no numérica,informacion_y_comunicaciones__minimo,3,508,'NA',0.59
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),informacion_y_comunicaciones__minimo,73,508,'San Jose de Ure'; 'Canalete'; 'Ciénaga de Oro',14.37
+Tarifas,Exactitud,Tarifa no numérica,informacion_y_comunicaciones__maximo,3,508,'NA',0.59
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),informacion_y_comunicaciones__maximo,72,508,'San Jose de Ure'; 'Canalete'; 'Ciénaga de Oro',14.17
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),actividades_financieras_y_de_seguros__minimo,1,508,0.05,0.2
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),actividades_financieras_y_de_seguros__minimo,63,508,'San Jose de Ure'; 'La Apartada'; 'Moñitos',12.4
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),actividades_financieras_y_de_seguros__maximo,1,508,0.05,0.2
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),actividades_financieras_y_de_seguros__maximo,60,508,'San Jose de Ure'; 'La Apartada'; 'Moñitos',11.81
+Tarifas,Exactitud,Tarifa no numérica,actividades_inmobiliarias__minimo,10,508,'NA',1.97
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),actividades_inmobiliarias__minimo,92,508,'Pueblo Nuevo'; 'San Jose de Ure'; 'Canalete',18.11
+Tarifas,Exactitud,Tarifa no numérica,actividades_inmobiliarias__maximo,10,508,'NA',1.97
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),actividades_inmobiliarias__maximo,92,508,'Pueblo Nuevo'; 'San Jose de Ure'; 'Canalete',18.11
 Tarifas,Representación,Tarifa almacenada como texto,actividades_profesionales_cientificas_y_tecnicas__minimo,1,508,'4.5',0.2
+Tarifas,Exactitud,Tarifa no numérica,actividades_profesionales_cientificas_y_tecnicas__minimo,7,508,'N/A'; 'NA',1.38
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),actividades_profesionales_cientificas_y_tecnicas__minimo,1,508,57,0.2
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),actividades_profesionales_cientificas_y_tecnicas__minimo,74,508,'Momil'; 'Pueblo Nuevo'; 'San Jose de Ure',14.57
 Tarifas,Representación,Tarifa almacenada como texto,actividades_profesionales_cientificas_y_tecnicas__maximo,1,508,'4.5',0.2
+Tarifas,Exactitud,Tarifa no numérica,actividades_profesionales_cientificas_y_tecnicas__maximo,6,508,'NA',1.18
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),actividades_profesionales_cientificas_y_tecnicas__maximo,73,508,'Pueblo Nuevo'; 'San Jose de Ure'; 'Canalete',14.37
 Tarifas,Representación,Tarifa almacenada como texto,actividades_de_servicios_administrativos_y_de_apoyo__minimo,2,508,'9.9'; '4.5',0.39
+Tarifas,Exactitud,Tarifa no numérica,actividades_de_servicios_administrativos_y_de_apoyo__minimo,4,508,'NA',0.79
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),actividades_de_servicios_administrativos_y_de_apoyo__minimo,109,508,'Momil'; 'Pueblo Nuevo'; 'San Jose de Ure',21.46
 Tarifas,Representación,Tarifa almacenada como texto,actividades_de_servicios_administrativos_y_de_apoyo__maximo,2,508,'9.9'; '4.5',0.39
+Tarifas,Exactitud,Tarifa no numérica,actividades_de_servicios_administrativos_y_de_apoyo__maximo,4,508,'NA',0.79
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),actividades_de_servicios_administrativos_y_de_apoyo__maximo,1,508,19,0.2
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),actividades_de_servicios_administrativos_y_de_apoyo__maximo,108,508,'Pueblo Nuevo'; 'San Jose de Ure'; 'Canalete',21.26
 Tarifas,Representación,Tarifa almacenada como texto,administracion_publica_y_defensa_planes_de_seguridad_social_de_afiliacion_obligatoria__minimo,1,508,'4.5',0.2
+Tarifas,Exactitud,Tarifa no numérica,administracion_publica_y_defensa_planes_de_seguridad_social_de_afiliacion_obligatoria__minimo,34,508,'N/A'; 'NA',6.69
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),administracion_publica_y_defensa_planes_de_seguridad_social_de_afiliacion_obligatoria__minimo,159,508,'Pueblo Nuevo'; 'San Jose de Ure'; 'Canalete',31.3
 Tarifas,Representación,Tarifa almacenada como texto,administracion_publica_y_defensa_planes_de_seguridad_social_de_afiliacion_obligatoria__maximo,1,508,'4.5',0.2
-Tarifas,Exactitud,Tarifa no numérica,administracion_publica_y_defensa_planes_de_seguridad_social_de_afiliacion_obligatoria__maximo,1,508,"""1'""",0.2
+Tarifas,Exactitud,Tarifa no numérica,administracion_publica_y_defensa_planes_de_seguridad_social_de_afiliacion_obligatoria__maximo,34,508,"'NA'; ""1'""",6.69
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),administracion_publica_y_defensa_planes_de_seguridad_social_de_afiliacion_obligatoria__maximo,160,508,'Sahagún'; 'Pueblo Nuevo'; 'San Jose de Ure',31.5
 Tarifas,Representación,Tarifa almacenada como texto,educacion__minimo,1,508,'4.5',0.2
-Tarifas,Exactitud,Tarifa no numérica,educacion__minimo,1,508,'N',0.2
+Tarifas,Exactitud,Tarifa no numérica,educacion__minimo,9,508,'NA'; 'N',1.77
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),educacion__minimo,73,508,'Pueblo Nuevo'; 'San Jose de Ure'; 'Los Cordobas',14.37
 Tarifas,Representación,Tarifa almacenada como texto,educacion__maximo,1,508,'4.5',0.2
-Tarifas,Exactitud,Tarifa no numérica,educacion__maximo,1,508,'N',0.2
+Tarifas,Exactitud,Tarifa no numérica,educacion__maximo,9,508,'NA'; 'N',1.77
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),educacion__maximo,1,508,1,0.2
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),educacion__maximo,72,508,'Pueblo Nuevo'; 'San Jose de Ure'; 'Los Cordobas',14.17
 Tarifas,Representación,Tarifa almacenada como texto,actividades_de_atencion_de_la_salud_humana_y_de_asistencia_social__minimo,2,508,'9.9'; '4.5',0.39
+Tarifas,Exactitud,Tarifa no numérica,actividades_de_atencion_de_la_salud_humana_y_de_asistencia_social__minimo,6,508,'NA',1.18
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),actividades_de_atencion_de_la_salud_humana_y_de_asistencia_social__minimo,96,508,'Pueblo Nuevo'; 'San Jose de Ure'; 'Canalete',18.9
 Tarifas,Representación,Tarifa almacenada como texto,actividades_de_atencion_de_la_salud_humana_y_de_asistencia_social__maximo,2,508,'9.9'; '4.5',0.39
+Tarifas,Exactitud,Tarifa no numérica,actividades_de_atencion_de_la_salud_humana_y_de_asistencia_social__maximo,6,508,'NA',1.18
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),actividades_de_atencion_de_la_salud_humana_y_de_asistencia_social__maximo,1,508,19,0.2
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),actividades_de_atencion_de_la_salud_humana_y_de_asistencia_social__maximo,92,508,'Pueblo Nuevo'; 'San Jose de Ure'; 'Canalete',18.11
 Tarifas,Representación,Tarifa almacenada como texto,actividades_artisticas_de_entretenimiento_y_recreacion__minimo,3,508,'6.6'; '9.9'; '4.5',0.59
-Tarifas,Exactitud,Tarifa no numérica,actividades_artisticas_de_entretenimiento_y_recreacion__minimo,1,508,'NG',0.2
+Tarifas,Exactitud,Tarifa no numérica,actividades_artisticas_de_entretenimiento_y_recreacion__minimo,9,508,'N/A'; 'NA'; 'NG',1.77
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),actividades_artisticas_de_entretenimiento_y_recreacion__minimo,90,508,'Pueblo Nuevo'; 'San Jose de Ure'; 'Canalete',17.72
 Tarifas,Representación,Tarifa almacenada como texto,actividades_artisticas_de_entretenimiento_y_recreacion__maximo,2,508,'9.9'; '4.5',0.39
+Tarifas,Exactitud,Tarifa no numérica,actividades_artisticas_de_entretenimiento_y_recreacion__maximo,7,508,'NA',1.38
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),actividades_artisticas_de_entretenimiento_y_recreacion__maximo,80,508,'Pueblo Nuevo'; 'San Jose de Ure'; 'Canalete',15.75
 Tarifas,Representación,Tarifa almacenada como texto,otras_actividades_de_servicios__minimo,2,508,'8.8'; '4.5',0.39
+Tarifas,Exactitud,Tarifa no numérica,otras_actividades_de_servicios__minimo,1,508,'N/A',0.2
 Tarifas,Exactitud,Tarifa fuera del rango legal (2–15 por mil),otras_actividades_de_servicios__minimo,2,508,1; 1.5,0.39
 Tarifas,Exactitud,Tarifa en 0 (posible no aplica codificado como cero),otras_actividades_de_servicios__minimo,62,508,'Pueblo Nuevo'; 'Dabeiba'; 'Heliconia',12.2
 Tarifas,Representación,Tarifa almacenada como texto,otras_actividades_de_servicios__maximo,2,508,'8.8'; '4.5',0.39
@@ -698,6 +718,7 @@ Tarifas,Consistencia,Tarifa mínima mayor que la máxima,administracion_publica_
 Tarifas,Consistencia,Tarifa mínima mayor que la máxima,educacion,1,508,'10.0 > 1.0',0.2
 Tarifas,Consistencia,Tarifa mínima mayor que la máxima,actividades_de_atencion_de_la_salud_humana_y_de_asistencia_social,1,508,'11.0 > 10.0',0.2
 Tarifas,Consistencia,Tarifa mínima mayor que la máxima,otras_actividades_de_servicios,1,508,'10.0 > 4.0',0.2
+Tarifas,Representación,"Ausencia de tarifa codificada de varias formas (0, vacío, N/A, NG, BG…)",(columnas de tarifa),4011,19304,0: 3139; (vacío): 532; NA: 268; NG: 56; N/A: 12; N: 2; BG: 1; 1': 1,20.78
 Tarifas,Completitud,Fila de relleno (código y municipio en 0) dentro del área de datos,(fila completa),140,665,filas Excel 75; 83; 310,21.05
 Tarifas,Completitud,Fila sin código DANE ni municipio dentro del área de datos,(fila completa),13,665,filas Excel 660; 661; 662,1.95
 Tarifas,Exactitud,"Pie de hoja (totales, firmas, revisión) dentro del área de datos",(fila completa),4,665,filas Excel 674; 680; 682,0.6
