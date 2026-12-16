@@ -91,6 +91,21 @@ Publica seis tablas (`municipios`, `normas`, `disposiciones`, `variables`, `cara
 registro. Las reglas aplicadas y sus resultados se explican en
 `notebooks/03_curaduria_matriz.ipynb`.
 
+### Fase 2 · Serie del recaudo del ICA de Bucaramanga
+
+```bash
+python scripts/descargar_fuentes_bucaramanga.py   # reportes oficiales → data/raw/bucaramanga
+python scripts/construir_serie_recaudo.py         # serie mensual → data/processed/recaudo
+```
+
+La serie sale de la ejecución presupuestal de ingresos que publica la Alcaldía de Bucaramanga
+(184 reportes mensuales, 2010-2026) y se contrasta con los informes de gestión de la Secretaría de
+Hacienda. Cada dato indica el reporte del que proviene y cómo se obtuvo. El análisis está en
+`notebooks/04_serie_recaudo_bucaramanga.ipynb`.
+
+> Política de fuentes: solo se usan datos oficiales, descargados del sitio de la entidad que los
+> emite. Cada fuente queda registrada en `data/raw/procedencia.csv`.
+
 ## Conjunto de datos
 
 | Archivo | Unidad de observación |
