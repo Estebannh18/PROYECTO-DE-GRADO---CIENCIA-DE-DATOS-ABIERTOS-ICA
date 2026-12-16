@@ -80,6 +80,17 @@ python scripts/diagnosticar_fuentes.py    # inventario, reglas de calidad y comp
 Los resultados se analizan en `notebooks/01_inventario_fuentes.ipynb` y
 `notebooks/02_diagnostico_calidad.ipynb`; las figuras quedan en `reports/figuras/`.
 
+### Fase 2 · Curaduría del conjunto normativo
+
+```bash
+python scripts/curar_matriz.py            # conjunto tidy → data/processed/normativo
+```
+
+Publica seis tablas (`municipios`, `normas`, `disposiciones`, `variables`, `caracteristicas`,
+`tarifas`), su diccionario de datos, la bitácora de curaduría y la tabla de cambios registro a
+registro. Las reglas aplicadas y sus resultados se explican en
+`notebooks/03_curaduria_matriz.ipynb`.
+
 ## Conjunto de datos
 
 | Archivo | Unidad de observación |
