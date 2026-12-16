@@ -375,7 +375,10 @@ def aplicar_transcripciones(reportes: pd.DataFrame, transcripcion: pd.DataFrame)
     g = transcripcion.groupby(["archivo", "anio", "mes"], as_index=False)
     filas = g[cols].sum().rename(columns={"recaudo_mes": "recaudo_mes_reportado"})
     filas["rubros_usados"] = g["codigo"].agg(lambda c: " + ".join(map(str, c)))["codigo"]
-    anterior = transcripcion[transcripcion["concepto"].str.contains("anterior", case=False)]
+    es_anterior = transcripcion["codigo"].astype(str).eq("11120031")
+    if "concepto" in transcripcion:
+        es_anterior |= transcripcion["concepto"].str.contains("anterior", case=False, na=False)
+    anterior = transcripcion[es_anterior]
     filas = filas.merge(
         anterior.groupby(["archivo", "anio", "mes"], as_index=False)["recaudo_acumulado"]
         .sum()
@@ -389,9 +392,7 @@ def aplicar_transcripciones(reportes: pd.DataFrame, transcripcion: pd.DataFrame)
         "PDF escaneado: transcripción manual verificada con saldo por recaudar y acumulados"
     )
     resto = reportes[~reportes["archivo"].isin(filas["archivo"])]
-    return pd.concat(
-        [resto, filas[reportes.columns.intersection(filas.columns)]], ignore_index=True
-    )
+    return pd.concat([resto, filas], ignore_index=True)
 
 
 def construir_serie(

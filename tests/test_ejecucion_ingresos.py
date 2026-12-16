@@ -239,3 +239,4 @@ def test_aplicar_transcripciones():
         and out["recaudo_acumulado"].iat[0] == 5
         and "transcripción" in out["nota"].iat[0]
     )
+    assert out["acumulado_vigencias_anteriores"].iat[0] == 1  # fila 11120031
