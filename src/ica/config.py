@@ -22,7 +22,7 @@ DIR_ACUERDOS = DIR_RAW / "acuerdos"
 DIR_REPORTES = RAIZ / "reports"
 DIR_METRICAS = DIR_REPORTES / "metricas"
 
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 SEMILLA = 42
 
 
