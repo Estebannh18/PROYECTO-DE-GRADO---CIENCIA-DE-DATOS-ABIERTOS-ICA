@@ -72,6 +72,7 @@ bomberil ni sanciones e intereses.
 | recaudo_mes | Recaudo del mes, en pesos |
 | recaudo_acumulado | Recaudo acumulado del año al cierre del mes |
 | presupuesto_inicial, presupuesto_definitivo | Presupuesto del ICA para el año, según el reporte |
+| acumulado_vigencias_anteriores | Parte del acumulado que corresponde a impuesto de años anteriores (cartera) |
 | estado | Cómo se obtuvo `recaudo_mes`: `acumulado de enero`, `diferencia de acumulados`, `derivado del reporte siguiente` (acumulado(m+1) − mes(m+1)), `columna mes del reporte` o `sin dato` |
 | origen_acumulado | `reporte del mes` o `derivado del reporte siguiente` |
 | recaudo_mes_reportado | Columna «mes» del reporte, cuando existe (control) |
@@ -88,6 +89,8 @@ bomberil ni sanciones e intereses.
 | anio | Año |
 | recaudo_anual | Acumulado a diciembre |
 | presupuesto_definitivo | Presupuesto definitivo a diciembre |
+| vigencias_anteriores | Recaudo del año por impuesto de años anteriores (cartera) |
+| vigencia_actual | recaudo_anual − vigencias_anteriores |
 | ejecucion | recaudo_anual / presupuesto_definitivo |
 | meses_con_dato | Meses con `recaudo_mes` disponible (de 12) |
 | variacion_anual | Cambio porcentual frente al año anterior |
@@ -108,7 +111,7 @@ def main() -> int:
     serie = construir_serie(reportes)
     columnas = [
         "periodo", "anio", "mes", "recaudo_mes", "recaudo_acumulado", "presupuesto_inicial",
-        "presupuesto_definitivo", "estado", "origen_acumulado", "recaudo_mes_reportado",
+        "presupuesto_definitivo", "acumulado_vigencias_anteriores", "estado", "origen_acumulado", "recaudo_mes_reportado",
         "diferencia_vs_columna_mes", "archivo", "formato", "rubros_usados", "nota",
     ]  # fmt: skip
     serie = serie[columnas]
@@ -117,7 +120,9 @@ def main() -> int:
     anual = pd.DataFrame({
         "recaudo_anual": dic["recaudo_acumulado"],
         "presupuesto_definitivo": dic["presupuesto_definitivo"],
+        "vigencias_anteriores": dic["acumulado_vigencias_anteriores"],
     })  # fmt: skip
+    anual["vigencia_actual"] = anual["recaudo_anual"] - anual["vigencias_anteriores"]
     anual["ejecucion"] = (anual["recaudo_anual"] / anual["presupuesto_definitivo"]).round(4)
     anual["meses_con_dato"] = serie.groupby("anio")["recaudo_mes"].count()
     anual["variacion_anual"] = anual["recaudo_anual"].pct_change().round(4)

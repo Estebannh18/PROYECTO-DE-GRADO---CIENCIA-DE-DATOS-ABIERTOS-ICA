@@ -164,6 +164,7 @@ def test_excel_ccpet_usa_total_o_suma_del_detalle(tmp_path, total_con_cifras):
     assert (c["anio"], c["mes"]) == (2021, 5)
     assert c["recaudo_acumulado"] == 120 and c["recaudo_mes_reportado"] == 30
     assert c["presupuesto_definitivo"] == 300
+    assert c["acumulado_vigencias_anteriores"] == 40  # detalle CCPET terminado en .02
 
 
 def _reportes(filas):

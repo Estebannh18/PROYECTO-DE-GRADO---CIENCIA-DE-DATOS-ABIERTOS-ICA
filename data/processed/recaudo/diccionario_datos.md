@@ -15,6 +15,7 @@ bomberil ni sanciones e intereses.
 | recaudo_mes | Recaudo del mes, en pesos |
 | recaudo_acumulado | Recaudo acumulado del año al cierre del mes |
 | presupuesto_inicial, presupuesto_definitivo | Presupuesto del ICA para el año, según el reporte |
+| acumulado_vigencias_anteriores | Parte del acumulado que corresponde a impuesto de años anteriores (cartera) |
 | estado | Cómo se obtuvo `recaudo_mes`: `acumulado de enero`, `diferencia de acumulados`, `derivado del reporte siguiente` (acumulado(m+1) − mes(m+1)), `columna mes del reporte` o `sin dato` |
 | origen_acumulado | `reporte del mes` o `derivado del reporte siguiente` |
 | recaudo_mes_reportado | Columna «mes» del reporte, cuando existe (control) |
@@ -31,6 +32,8 @@ bomberil ni sanciones e intereses.
 | anio | Año |
 | recaudo_anual | Acumulado a diciembre |
 | presupuesto_definitivo | Presupuesto definitivo a diciembre |
+| vigencias_anteriores | Recaudo del año por impuesto de años anteriores (cartera) |
+| vigencia_actual | recaudo_anual − vigencias_anteriores |
 | ejecucion | recaudo_anual / presupuesto_definitivo |
 | meses_con_dato | Meses con `recaudo_mes` disponible (de 12) |
 | variacion_anual | Cambio porcentual frente al año anterior |

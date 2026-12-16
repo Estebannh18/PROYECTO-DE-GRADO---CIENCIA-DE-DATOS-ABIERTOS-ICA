@@ -164,9 +164,15 @@ class Lectura:
         totales = [r for r in por_tipo.get("total", []) if r.recaudo_acumulado is not None]
         usados = totales[:1] or por_tipo.get("componente") or por_tipo.get("detalle_ccpet", [])
 
-        def suma(campo: str) -> float | None:
-            vals = [getattr(r, campo) for r in usados]
+        def suma(campo: str, rubros: list[Rubro] | None = None) -> float | None:
+            vals = [getattr(r, campo) for r in (usados if rubros is None else rubros)]
             return None if not vals or any(v is None for v in vals) else float(sum(vals))
+
+        # recaudo de vigencias anteriores (cartera): componente «vigencia anterior» o detalle
+        # CCPET terminado en .02; disponible aunque la cifra total venga del rubro consolidado
+        anteriores = [
+            r for r in por_tipo.get("componente", []) if "anterior" in normalizar(r.concepto)
+        ] or [r for r in por_tipo.get("detalle_ccpet", []) if r.codigo.strip().endswith(".02")]
 
         return {
             "archivo": self.archivo,
@@ -179,6 +185,7 @@ class Lectura:
             "presupuesto_definitivo": suma("presupuesto_definitivo"),
             "recaudo_mes_reportado": suma("recaudo_mes"),
             "recaudo_acumulado": suma("recaudo_acumulado"),
+            "acumulado_vigencias_anteriores": suma("recaudo_acumulado", anteriores),
             "nota": self.nota,
         }
 
@@ -368,6 +375,14 @@ def aplicar_transcripciones(reportes: pd.DataFrame, transcripcion: pd.DataFrame)
     g = transcripcion.groupby(["archivo", "anio", "mes"], as_index=False)
     filas = g[cols].sum().rename(columns={"recaudo_mes": "recaudo_mes_reportado"})
     filas["rubros_usados"] = g["codigo"].agg(lambda c: " + ".join(map(str, c)))["codigo"]
+    anterior = transcripcion[transcripcion["concepto"].str.contains("anterior", case=False)]
+    filas = filas.merge(
+        anterior.groupby(["archivo", "anio", "mes"], as_index=False)["recaudo_acumulado"]
+        .sum()
+        .rename(columns={"recaudo_acumulado": "acumulado_vigencias_anteriores"}),
+        on=["archivo", "anio", "mes"],
+        how="left",
+    )
     filas["formato"] = "pdf"
     filas["origen_periodo"] = "encabezado"
     filas["nota"] = (
