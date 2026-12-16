@@ -103,6 +103,20 @@ Hacienda. Cada dato indica el reporte del que proviene y cómo se obtuvo. El an�
 > Política de fuentes: solo se usan datos oficiales, descargados del sitio de la entidad que los
 > emite. Cada fuente queda registrada en `data/raw/procedencia.csv`.
 
+### Fase 2 · Extracción de tarifas con Groq
+
+```bash
+python scripts/extraer_tarifas_llm.py   # requiere GROQ_API_KEY en .env
+```
+
+Extrae con un modelo de lenguaje (`openai/gpt-oss-120b` en Groq) las tarifas del ICA del Decreto
+0040 de 2022 de Bucaramanga, valida cada tarifa y compara el resultado con la tabla oficial
+transcrita de los Acuerdos 033 de 2020 y 031 de 2021
+(`data/external/referencias/tarifas_ica_bucaramanga_vigentes.csv`). Resultado: 50 de 51 tarifas
+correctas; la restante tiene un error de lectura en el PDF («96» por 9,6) que la validación
+detiene. El análisis está en `notebooks/05_extraccion_llm_tarifas.ipynb`. Las respuestas del
+modelo se guardan en `data/interim/extraccion_llm` para no repetir llamadas.
+
 ### Fase 3 · Plataforma de consulta
 
 `streamlit run app/main.py` abre la plataforma, que lee solo el conjunto publicado en
