@@ -1,94 +1,163 @@
-import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from components.estado import conjunto
-from components.graficos import COLOR_VERSION, ajustar
-from components.ui import aviso_demo, encabezado, estado_vacio, pie_pagina, seccion
-from ica.curaduria.calidad import diferencias_entre_fuentes, perfil_calidad
-from ica.datos.esquema import RECAUDO, TARIFAS, validar
+from components import estado
+from components.graficos import COLOR_PRINCIPAL, CONFIG, ajustar
+from components.ui import (
+    encabezado,
+    estado_vacio,
+    nota_fuente,
+    numero,
+    pie_pagina,
+    seccion,
+    tarjeta_kpi,
+)
 
-datos = conjunto()
+norm = estado.normativo()
+rep = estado.reportes_calidad()
 
 encabezado(
-    "Calidad de datos",
-    "Diagnóstico según las dimensiones de Wang y Strong (1996): completitud, exactitud, "
-    "consistencia y actualidad. Compara la información tal como llega de las fuentes con el "
-    "conjunto curado.",
+    "Calidad y curaduría",
+    "Problemas encontrados en la matriz normativa de origen, según las dimensiones de Wang y "
+    "Strong (1996), y registro de cada transformación aplicada para obtener el conjunto curado.",
     etiqueta="Curaduría",
 )
-if datos.es_demo:
-    aviso_demo()
-if not datos.disponible:
-    estado_vacio("Sin datos publicados", "No hay información para evaluar.")
+
+if not norm.disponible:
+    estado_vacio("Conjunto no disponible", "Ejecute scripts/curar_matriz.py.")
     st.stop()
 
-curado = perfil_calidad(datos.recaudo, RECAUDO)
-versiones = {"curada": curado}
-if datos.recaudo_crudo is not None:
-    crudo = datos.recaudo_crudo.copy()
-    crudo["valor_corriente_cop"] = pd.to_numeric(crudo["valor_corriente_cop"], errors="coerce")
-    versiones = {"cruda": perfil_calidad(crudo, RECAUDO), **versiones}
+hallazgos = rep["hallazgos"]
+verif = rep["verificacion"].set_index("indicador") if not rep["verificacion"].empty else None
+violaciones = int(rep["esquema"]["registros"].sum()) if not rep["esquema"].empty else 0
 
-seccion("Perfil de calidad del recaudo", "Puntaje entre 0 y 1 por dimensión.")
-c1, c2 = st.columns([1.3, 1])
-with c1:
-    fig = go.Figure()
-    for version, perfil in versiones.items():
-        dims = list(perfil)
-        fig.add_scatterpolar(
-            r=[*perfil.values(), list(perfil.values())[0]],
-            theta=[*dims, dims[0]],
-            name=version.capitalize(),
-            fill="toself",
-            opacity=0.75,
-            line=dict(color=COLOR_VERSION[version], width=2),
-        )
-    fig.update_layout(
-        polar=dict(
-            radialaxis=dict(range=[0, 1], tickformat=".0%", gridcolor="#E3E7EC"),
-            angularaxis=dict(gridcolor="#E3E7EC"),
-            bgcolor="rgba(0,0,0,0)",
+k1, k2, k3, k4 = st.columns(4)
+with k1:
+    tarjeta_kpi(
+        "Hallazgos de calidad",
+        numero(len(hallazgos)),
+        "reglas incumplidas por hoja en la matriz de origen",
+    )
+with k2:
+    tarjeta_kpi(
+        "Celdas corregidas", numero(len(norm.cambios)), "registradas una a una con su regla"
+    )
+with k3:
+    tarjeta_kpi(
+        "Violaciones de esquema",
+        numero(violaciones),
+        "en el conjunto curado publicado",
+    )
+with k4:
+    municipios = (
+        int(verif.loc["Municipios comparados", "matriz_curada"]) if verif is not None else 0
+    )
+    tarjeta_kpi("Verificación manual", f"{municipios} municipios", "contra la matriz corregida")
+
+if not hallazgos.empty:
+    seccion(
+        "Problemas de la matriz de origen por dimensión",
+        "Registros afectados, sumando las trece hojas temáticas de la matriz.",
+    )
+    por_dim = (
+        hallazgos.groupby("dimension")
+        .agg(registros=("registros", "sum"), reglas=("regla", "nunique"))
+        .sort_values("registros")
+    )
+    fig = go.Figure(
+        go.Bar(
+            x=por_dim["registros"],
+            y=por_dim.index,
+            orientation="h",
+            marker_color=COLOR_PRINCIPAL,
+            text=[
+                f"{numero(r)} · {n} reglas"
+                for r, n in zip(por_dim["registros"], por_dim["reglas"], strict=True)
+            ],
+            textposition="outside",
+            cliponaxis=False,
+            hovertemplate="%{y}: %{x:,} registros<extra></extra>",
         )
     )
-    st.plotly_chart(ajustar(fig, 360), use_container_width=True, config={"displayModeBar": False})
-with c2:
-    tabla = pd.DataFrame(versiones).rename_axis("Dimensión").reset_index()
+    fig.update_xaxes(visible=False, range=[0, por_dim["registros"].max() * 1.3])
+    fig.update_yaxes(title=None)
+    st.plotly_chart(ajustar(fig, 260), use_container_width=True, config=CONFIG)
+
+    with st.expander("Ver el detalle de los hallazgos"):
+        hojas = ["Todas"] + sorted(hallazgos["hoja"].unique())
+        hoja = st.selectbox("Hoja de la matriz", hojas)
+        detalle = hallazgos if hoja == "Todas" else hallazgos[hallazgos["hoja"].eq(hoja)]
+        st.dataframe(
+            detalle.sort_values("registros", ascending=False),
+            hide_index=True,
+            use_container_width=True,
+            column_config={
+                "hoja": "Hoja",
+                "dimension": "Dimensión",
+                "regla": "Regla",
+                "columna": "Columna",
+                "registros": "Registros",
+                "total": "Total",
+                "ejemplos": "Ejemplos",
+                "porcentaje": st.column_config.NumberColumn("% afectado", format="%.2f %%"),
+            },
+        )
+
+seccion("Pasos de la curaduría", "Transformaciones aplicadas y registros afectados.")
+bit = norm.bitacora
+pasos = (
+    bit.groupby("paso", sort=False)
+    .agg(tablas=("tabla", "nunique"), registros=("registros_afectados", "sum"))
+    .reset_index()
+)
+st.dataframe(
+    pasos,
+    hide_index=True,
+    use_container_width=True,
+    column_config={
+        "paso": "Paso",
+        "tablas": st.column_config.NumberColumn("Hojas o tablas"),
+        "registros": st.column_config.NumberColumn("Registros afectados", format="%d"),
+    },
+)
+nota_fuente(
+    "Las tarifas fuera de rango y los mínimos mayores que el máximo se marcan pero no se "
+    "corrigen: cambiarlos requiere consultar el texto de la norma."
+)
+
+seccion("Cambios celda a celda", "Cada valor modificado frente a la matriz original.")
+reglas = norm.cambios["regla"].str.replace(r"fila \d+", "fila N", regex=True).value_counts()
+st.dataframe(
+    reglas.rename_axis("regla").reset_index(name="celdas"),
+    hide_index=True,
+    use_container_width=True,
+    column_config={"regla": "Regla aplicada", "celdas": "Celdas"},
+)
+st.download_button(
+    "Descargar registro de cambios (CSV)",
+    estado.csv_bytes(norm.cambios),
+    "cambios_curaduria.csv",
+    "text/csv",
+)
+
+if verif is not None:
+    seccion(
+        "Verificación contra la matriz corregida",
+        "Municipios revisados por la dirección del proyecto, comparados celda a celda.",
+    )
     st.dataframe(
-        tabla,
+        rep["verificacion"],
         hide_index=True,
         use_container_width=True,
         column_config={
-            v: st.column_config.ProgressColumn(
-                v.capitalize(), min_value=0, max_value=1, format="%.2f"
-            )
-            for v in versiones
+            "indicador": "Indicador",
+            "matriz_original": st.column_config.NumberColumn("Matriz original", format="%d"),
+            "matriz_curada": st.column_config.NumberColumn("Conjunto curado", format="%d"),
         },
     )
-
-seccion("Hallazgos de validación", "Reglas del esquema que no se cumplen, por tabla y campo.")
-hallazgos = [validar(datos.recaudo, RECAUDO), validar(datos.tarifas, TARIFAS)]
-if datos.recaudo_crudo is not None:
-    hallazgos.insert(0, validar(datos.recaudo_crudo, RECAUDO).assign(tabla="recaudo (crudo)"))
-hallazgos = pd.concat(hallazgos, ignore_index=True)
-if hallazgos.empty:
-    st.success("El conjunto curado cumple todas las reglas del esquema.")
-else:
-    st.dataframe(hallazgos, hide_index=True, use_container_width=True)
-
-seccion("Consistencia entre fuentes", "Periodos donde Hacienda y CHIP difieren más de 1 %.")
-dif = diferencias_entre_fuentes(datos.recaudo)
-if dif.empty:
-    st.caption("No se encontraron diferencias superiores al umbral.")
-else:
-    dif["diferencia_relativa"] *= 100
-    st.dataframe(
-        dif,
-        hide_index=True,
-        use_container_width=True,
-        column_config={
-            "diferencia_relativa": st.column_config.NumberColumn("Diferencia", format="%.2f%%")
-        },
+    nota_fuente(
+        "Las diferencias restantes están en el contenido normativo (artículos, páginas y "
+        "características), que solo se corrige leyendo cada norma; la curaduría automática "
+        "corrige identificación, formato y consistencia."
     )
-
 pie_pagina()

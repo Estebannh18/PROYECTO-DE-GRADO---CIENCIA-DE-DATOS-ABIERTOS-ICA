@@ -6,14 +6,14 @@ import plotly.graph_objects as go
 import plotly.io as pio
 
 PALETA = ["#0F6E6E", "#3F4C9A", "#B4532A", "#9A6A12", "#5B6675", "#2F855A"]
-COLOR_FUENTE = {"hacienda": "#0F6E6E", "chip": "#8A94A3"}
-COLOR_VERSION = {"cruda": "#B4532A", "curada": "#0F6E6E"}
-COLOR_SECTOR = {
-    "industrial": "#3F4C9A",
-    "comercial": "#0F6E6E",
-    "servicios": "#B4532A",
-    "financiero": "#9A6A12",
+COLOR_PRINCIPAL = "#0F6E6E"
+COLOR_SUAVE = "#A9CFCC"
+COLOR_NEUTRO = "#8A94A3"
+COLOR_REGIMEN = {
+    "2010-2020: declaración anual": "#8A94A3",
+    "2021 en adelante: retención": "#0F6E6E",
 }
+CONFIG = {"displayModeBar": False}
 
 pio.templates["ica"] = go.layout.Template(
     layout=go.Layout(

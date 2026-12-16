@@ -22,15 +22,15 @@ def indice():
 
 if not groq_api_key():
     estado_vacio(
-        "Asistente no configurado", "Defina GROQ_API_KEY en .env o en los secretos de Streamlit."
+        "Asistente en configuración",
+        "El asistente responde con base en el texto de las normas mediante un modelo de lenguaje "
+        "de Groq. Se habilita al definir GROQ_API_KEY en .env o en los secretos de Streamlit.",
     )
     st.stop()
 
 idx = indice()
 if idx is None:
-    estado_vacio(
-        "No hay acuerdos indexados", "Agregue los PDF de los acuerdos en data/raw/acuerdos."
-    )
+    estado_vacio("No hay normas indexadas", "Agregue los PDF de las normas en data/raw/acuerdos.")
     st.stop()
 
 if "chat" not in st.session_state:

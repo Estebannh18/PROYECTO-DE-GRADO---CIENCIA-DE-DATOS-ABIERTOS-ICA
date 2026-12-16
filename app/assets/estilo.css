@@ -71,5 +71,12 @@ html, body, [class*="css"], .stMarkdown, .stDataFrame, button, input, textarea {
 code { font-family: 'JetBrains Mono', monospace !important; font-size: .85em; }
 .fuente { font-size: .82rem; color: var(--tinta-2); border-left: 2px solid var(--linea); padding-left: .7rem; margin: .4rem 0; }
 
+.nota-fuente { font-size: .78rem; color: var(--tinta-2); margin: -.4rem 0 1rem; line-height: 1.5; }
+.nota-fuente a { color: var(--tinta-2); }
+.ficha { border: 1px solid var(--linea); border-radius: 10px; padding: 1rem 1.2rem; background: #fff; }
+.ficha dt { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-2); margin-top: .6rem; }
+.ficha dt:first-child { margin-top: 0; }
+.ficha dd { margin: .1rem 0 0; font-weight: 500; color: var(--tinta); }
+
 /* Pie */
 .pie { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--linea); font-size: .78rem; color: var(--tinta-2); line-height: 1.6; }

@@ -11,7 +11,7 @@ sys.path.insert(0, str(RAIZ / "src"))
 import streamlit as st  # noqa: E402
 
 st.set_page_config(
-    page_title="ICA Bucaramanga · Datos abiertos",
+    page_title="ICA · Datos abiertos",
     page_icon=":material/account_balance:",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -29,14 +29,23 @@ navegacion = st.navigation(
                 VISTAS / "inicio.py", title="Panorama", icon=":material/dashboard:", default=True
             ),
             st.Page(
-                VISTAS / "explorar.py", title="Consulta y descarga", icon=":material/table_view:"
+                VISTAS / "municipio.py",
+                title="Consulta por municipio",
+                icon=":material/location_city:",
             ),
-            st.Page(VISTAS / "analisis.py", title="Análisis", icon=":material/monitoring:"),
-            st.Page(VISTAS / "calidad.py", title="Calidad de datos", icon=":material/fact_check:"),
-        ],
-        "Investigación": [
+            st.Page(VISTAS / "tarifas.py", title="Tarifas comparadas", icon=":material/compare:"),
             st.Page(
-                VISTAS / "modelos.py", title="Modelos predictivos", icon=":material/model_training:"
+                VISTAS / "recaudo.py",
+                title="Recaudo de Bucaramanga",
+                icon=":material/monitoring:",
+            ),
+            st.Page(
+                VISTAS / "datos.py", title="Descargas y diccionario", icon=":material/download:"
+            ),
+        ],
+        "Curaduría": [
+            st.Page(
+                VISTAS / "calidad.py", title="Calidad y curaduría", icon=":material/fact_check:"
             ),
             st.Page(VISTAS / "asistente.py", title="Asistente normativo", icon=":material/forum:"),
         ],
@@ -48,8 +57,9 @@ navegacion = st.navigation(
 
 with st.sidebar:
     st.markdown(
-        "**ICA Bucaramanga**  \n"
-        "<span style='color:#5B6675;font-size:.85rem'>Datos abiertos del Impuesto de Industria y Comercio</span>",
+        "**ICA · Datos abiertos**  \n"
+        "<span style='color:#5B6675;font-size:.85rem'>Impuesto de Industria y Comercio en "
+        "Colombia y recaudo de Bucaramanga</span>",
         unsafe_allow_html=True,
     )
 

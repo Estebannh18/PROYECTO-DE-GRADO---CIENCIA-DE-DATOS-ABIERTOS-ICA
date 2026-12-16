@@ -48,15 +48,13 @@ def seccion(titulo: str, subtitulo: str = "") -> None:
     st.markdown(f'<div class="sec"><h3>{escape(titulo)}</h3>{sub}</div>', unsafe_allow_html=True)
 
 
-def aviso_demo() -> None:
-    st.markdown(
-        """<div class="aviso">
-             <strong>Datos de demostración.</strong> Las cifras que se muestran son sintéticas y
-             sirven solo para construir y probar la plataforma. Se reemplazarán por el conjunto
-             curado a partir de fuentes oficiales.
-           </div>""",
-        unsafe_allow_html=True,
-    )
+def nota_fuente(texto: str) -> None:
+    """Fuente de una cifra o gráfico, en letra pequeña bajo el elemento."""
+    st.markdown(f'<div class="nota-fuente">{texto}</div>', unsafe_allow_html=True)
+
+
+def aviso(texto: str) -> None:
+    st.markdown(f'<div class="aviso">{texto}</div>', unsafe_allow_html=True)
 
 
 def estado_vacio(titulo: str, mensaje: str) -> None:
@@ -70,7 +68,8 @@ def pie_pagina() -> None:
     st.markdown(
         """<div class="pie">
              Unidades Tecnológicas de Santander · Grupo de Investigación en Ingeniería del Software (GRIIS)<br>
-             Datos publicados conforme a la Ley 1712 de 2014 y la Resolución MinTIC 1519 de 2020.
+             Datos abiertos conforme a la Ley 1712 de 2014 y la Resolución MinTIC 1519 de 2020 ·
+             Licencia CC BY 4.0
            </div>""",
         unsafe_allow_html=True,
     )
@@ -87,3 +86,9 @@ def pesos(valor: float, decimales: int = 1) -> str:
     else:
         texto = f"{valor:,.0f}"
     return "$ " + texto.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def numero(valor: float, decimales: int = 0) -> str:
+    """Número con separadores colombianos: 1.234,5."""
+    texto = f"{valor:,.{decimales}f}"
+    return texto.replace(",", "X").replace(".", ",").replace("X", ".")

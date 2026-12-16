@@ -37,7 +37,6 @@ influyen en el desempeño de modelos de *machine learning* para predecir su reca
 │   ├── raw/                 Insumos originales tal como se reciben (no se versionan)
 │   ├── interim/             Resultados intermedios (extracciones, índice RAG)
 │   ├── processed/           Conjunto de datos abierto publicado
-│   └── demo/                Datos sintéticos para desarrollo de la interfaz
 ├── notebooks/               Análisis exploratorio y evidencias por fase
 ├── scripts/                 Tareas ejecutables del pipeline
 ├── reports/                 Métricas y figuras para el documento final
@@ -56,8 +55,6 @@ copy .env.example .env            # y completar GROQ_API_KEY
 ```
 
 ```bash
-python scripts/generar_datos_demo.py      # datos sintéticos mientras se curan los reales
-python scripts/ejecutar_experimento.py    # métricas del experimento en reports/metricas
 streamlit run app/main.py                 # plataforma en http://localhost:8501
 pytest                                    # pruebas
 ```
@@ -106,16 +103,34 @@ Hacienda. Cada dato indica el reporte del que proviene y cómo se obtuvo. El an�
 > Política de fuentes: solo se usan datos oficiales, descargados del sitio de la entidad que los
 > emite. Cada fuente queda registrada en `data/raw/procedencia.csv`.
 
+### Fase 3 · Plataforma de consulta
+
+`streamlit run app/main.py` abre la plataforma, que lee solo el conjunto publicado en
+`data/processed` (sin datos de demostración):
+
+| Página | Contenido |
+|---|---|
+| Panorama | Indicadores principales, recaudo anual y cobertura del conjunto normativo |
+| Consulta por municipio | Norma vigente, tarifas frente a las medianas del departamento y del conjunto, disposiciones con artículo y página, descargas |
+| Tarifas comparadas | Distribución de la tarifa de una sección CIIU entre municipios y departamentos |
+| Recaudo de Bucaramanga | Serie mensual, estacionalidad antes y después de 2021, resumen anual y contraste con Hacienda |
+| Descargas y diccionario | Archivos CSV del conjunto y descripción de cada campo |
+| Calidad y curaduría | Hallazgos de la matriz de origen, pasos de curaduría y registro de cambios |
+| Asistente normativo | Consultas en lenguaje natural sobre las normas (requiere `GROQ_API_KEY`) |
+
 ## Conjunto de datos
 
 | Archivo | Unidad de observación |
 |---|---|
-| `acuerdos.csv` | Norma municipal (acuerdo o decreto) |
-| `tarifas.csv` | Actividad económica × periodo de vigencia |
-| `recaudo.csv` | Periodo × concepto de ingreso × fuente |
+| `normativo/municipios.csv` | Municipio (código DIVIPOLA) |
+| `normativo/normas.csv` | Norma que regula el ICA en el municipio |
+| `normativo/tarifas.csv` | Municipio × sección CIIU |
+| `normativo/disposiciones.csv` | Municipio × tema × elemento de la norma |
+| `normativo/caracteristicas.csv` | Municipio × característica normativa |
+| `recaudo/recaudo_ica_mensual.csv` | Mes (Bucaramanga) |
+| `recaudo/recaudo_ica_anual.csv` | Año (Bucaramanga) |
 
-El diccionario completo se publica en `data/processed/` junto a los CSV y se genera
-desde el esquema con `python scripts/generar_diccionario.py`.
+Cada carpeta incluye su diccionario de datos (`diccionario_datos.md`).
 
 ## Autores
 
