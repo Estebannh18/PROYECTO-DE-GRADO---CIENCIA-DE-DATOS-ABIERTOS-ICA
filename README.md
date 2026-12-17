@@ -155,8 +155,11 @@ de su texto:
 4. **Verificación.** Cada cita de la respuesta se contrasta con los fragmentos consultados; las
    que no corresponden se señalan al usuario.
 
-La evaluación con preguntas de control sobre Bucaramanga, con respuesta conocida, queda en
-`reports/fase3/evaluacion_asistente.csv`. El índice de búsqueda no se versiona: la plataforma
+La evaluación con 8 preguntas de control sobre Bucaramanga, con respuesta conocida, queda en
+`reports/fase3/evaluacion_asistente.csv`: con la versión actual del asistente las 8 respuestas
+son correctas, todas con la página correcta entre los fragmentos y ninguna cita sin respaldo.
+Una de las preguntas no tiene respuesta en la norma y el asistente lo indica. Cada fila registra
+la versión del asistente que la produjo. El índice de búsqueda no se versiona: la plataforma
 lo construye desde `texto_normas.parquet` la primera vez que se abre el asistente (unos 40 s) y
 en local lo guarda en `data/interim/asistente`. El plan gratuito de Groq admite 200.000 tokens
 diarios, unas 40 consultas.
