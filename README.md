@@ -205,9 +205,11 @@ mal registrado a los pronósticos posteriores. El análisis está en
 ## Actualización de los datos
 
 Cada parte del conjunto se regenera con su script; los PDF y reportes originales quedan en
-`data/raw` (local) y en el repositorio solo se publica lo que está en `data/processed`. Al subir
-los cambios a la rama que usa Streamlit Community Cloud, la plataforma se vuelve a desplegar
-sola y reconstruye el índice del asistente si cambió el texto de las normas.
+`data/raw` (local) y en el repositorio solo se publica lo que está en `data/processed`. El trabajo se
+hace en la rama `dev`; la plataforma publicada en Streamlit Community Cloud sigue la rama `main`,
+de modo que al llevar los cambios a `main` se vuelve a desplegar sola y reconstruye el índice del
+asistente si cambió el texto de las normas. La clave de Groq se guarda en los *Secrets* de la
+aplicación en Streamlit Cloud (`GROQ_API_KEY = "..."`), nunca en el repositorio.
 
 | Qué cambió | Pasos |
 |---|---|
@@ -221,7 +223,8 @@ Después de cualquier actualización:
 ```bash
 pytest                                     # incluye la coherencia del conjunto publicado
 git add data/processed reports && git commit -m "datos: actualización <periodo>"
-git push                                   # Streamlit Cloud publica la nueva versión
+git push origin dev                        # respaldo en la rama de trabajo
+git push origin dev:main                   # Streamlit Cloud publica la nueva versión
 ```
 
 Una norma escaneada (sin capa de texto) queda en el inventario pero no en el asistente hasta
