@@ -202,6 +202,7 @@ class Recuperado:
     texto: str
     similitud: float
     seccion: str = ""
+    posicion: int = 0  # orden del fragmento en el corpus (documento, página, tramo)
 
 
 @dataclass
@@ -227,6 +228,7 @@ class Indice:
             f["texto"],
             float(similitud),
             f.get("seccion", "") or "",
+            fila,
         )
 
     def buscar(
@@ -421,7 +423,9 @@ def mensajes_consulta(
     contexto = (
         "\n\n".join(
             f"[{r.etiqueta}, p. {r.pagina}]" + describir_seccion(r.seccion) + f"\n{r.texto}"
-            for r in recuperados
+            # En el orden de lectura del documento: un artículo que sigue en la página
+            # siguiente queda a continuación de su comienzo.
+            for r in sorted(recuperados, key=lambda r: r.posicion)
         )
         or "(no se recuperaron fragmentos)"
     )

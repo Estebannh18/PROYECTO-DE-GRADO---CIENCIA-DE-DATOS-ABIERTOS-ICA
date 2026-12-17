@@ -136,3 +136,10 @@ def test_anonimizar_retira_contactos_sin_tocar_numeros_de_normas():
     assert "2548507" not in resultado and "91.234.567" not in resultado
     assert "Conmutador [teléfono]" in resultado and "cel [teléfono]" in resultado
     assert "ACUERDO NO. 012 03 21 - 26 de 2021, artículo 302 10." in resultado
+
+
+def test_contexto_en_orden_de_lectura():
+    indice = indice_desde_corpus(corpus())
+    recuperados = indice.buscar("avisos tableros restaurantes", 68001, k=2)
+    contexto = mensajes_consulta("x", "Bucaramanga", recuperados, None)[-1]["content"]
+    assert contexto.index("p. 25]") < contexto.index("p. 34]")
