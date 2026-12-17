@@ -17,7 +17,7 @@ influyen en el desempeño de modelos de *machine learning* para predecir su reca
 | OE1 · Caracterizar las fuentes | Inventario de fuentes y diagnóstico de calidad (Wang y Strong, 1996) | `notebooks/01–02`, `src/ica/curaduria/calidad.py` |
 | OE2 · Conjunto de datos abierto | Extracción asistida por LLM, limpieza, estandarización *tidy*, diccionario | `src/ica/extraccion`, `src/ica/curaduria`, `data/processed` |
 | OE3 · Plataforma web | Aplicación Streamlit: consulta, visualización, descarga y asistente RAG | `app/`, `src/ica/asistente` |
-| OE4 · Experimento predictivo | Mismos modelos sobre datos crudos y curados, validación temporal, MAE/RMSE/MAPE | `src/ica/modelado`, `scripts/ejecutar_experimento.py` |
+| OE4 · Experimento predictivo | Mismos modelos sobre datos crudos y curados, validación temporal, MAE/RMSE/MAPE y prueba de Diebold-Mariano | `src/ica/modelado`, `scripts/ejecutar_experimento.py` |
 
 ## Estructura del repositorio
 
@@ -161,6 +161,39 @@ lo construye desde `texto_normas.parquet` la primera vez que se abre el asistent
 en local lo guarda en `data/interim/asistente`. El plan gratuito de Groq admite 200.000 tokens
 diarios, unas 40 consultas.
 
+### Fase 4 · Experimento: datos crudos frente a curados
+
+```bash
+python scripts/ejecutar_experimento.py   # unos 20 minutos → reports/fase4
+```
+
+Compara el error de pronóstico a un mes del recaudo mensual del ICA de Bucaramanga cuando los
+mismos modelos se entrenan con dos versiones de la serie:
+
+- **Curada**: la serie verificada de la fase 2.
+- **Cruda**: la lectura directa de los reportes publicados. El periodo sale del nombre del
+  archivo y el valor de la columna «recaudo del mes», sin transcribir los PDF escaneados ni
+  deducir meses faltantes; los huecos se interpolan. Difiere de la curada en 9 de 165 meses.
+
+Modelos: ingenuo estacional, ETS, SARIMA, regresión Ridge, Random Forest y XGBoost. SARIMA y
+los de machine learning usan el logaritmo y un indicador del cambio de régimen de 2021.
+Validación con origen móvil de enero de 2016 a septiembre de 2026 (129 meses); ambas versiones
+se califican contra la serie curada y se comparan con la prueba de Diebold-Mariano.
+
+| Modelo | MAPE crudo | MAPE curado | Reducción |
+|---|---:|---:|---:|
+| Ingenuo estacional | 23,6 % | 21,1 % | 11 % |
+| ETS (Holt-Winters) | 31,1 % | 24,3 % | 22 % * |
+| SARIMA | 25,4 % | 20,4 % | 19 % |
+| Regresión Ridge | 27,8 % | 24,6 % | 12 % |
+| Random Forest | 19,5 % | 17,5 % | 10 % |
+| XGBoost | 24,3 % | 15,7 % | 35 % * |
+
+\* Significativa al 5 % (Diebold-Mariano con ajuste de Holm). La mejora se concentra en los
+años siguientes a cada error de la serie cruda, porque los modelos trasladan un pico estacional
+mal registrado a los pronósticos posteriores. El análisis está en
+`notebooks/06_experimento_crudo_vs_curado.ipynb`.
+
 ## Actualización de los datos
 
 Cada parte del conjunto se regenera con su script; los PDF y reportes originales quedan en
@@ -170,7 +203,7 @@ sola y reconstruye el índice del asistente si cambió el texto de las normas.
 
 | Qué cambió | Pasos |
 |---|---|
-| **Nuevo mes de recaudo** de Bucaramanga | `descargar_fuentes_bucaramanga.py` (descarga solo los reportes nuevos) → `construir_serie_recaudo.py` → revisar `reports/fase2` |
+| **Nuevo mes de recaudo** de Bucaramanga | `descargar_fuentes_bucaramanga.py` (descarga solo los reportes nuevos) → `construir_serie_recaudo.py` → revisar `reports/fase2` → `ejecutar_experimento.py` si se quiere reentrenar los modelos |
 | **Nueva norma** o reforma de un municipio | Guardar el PDF en `data/raw/acuerdos` como `<DANE>_<TIPO>-<n>_<año>.pdf` → `diagnosticar_fuentes.py` (inventario; detecta si es escaneado) → `construir_indice_asistente.py --actualizar-corpus` |
 | **Nueva versión de la matriz** normativa | Reemplazar el archivo en `data/raw/matrices` → `curar_matriz.py` (valida el esquema y regenera el diccionario) → revisar la bitácora y la tabla de cambios |
 | **Tarifas de Bucaramanga** por un nuevo acuerdo | Actualizar `data/external/referencias/tarifas_ica_bucaramanga_vigentes.csv` con el acuerdo oficial → `extraer_tarifas_llm.py` |
