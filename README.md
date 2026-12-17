@@ -132,6 +132,33 @@ modelo se guardan en `data/interim/extraccion_llm` para no repetir llamadas.
 | Calidad y curaduría | Hallazgos de la matriz de origen, pasos de curaduría y registro de cambios |
 | Asistente normativo | Consultas en lenguaje natural sobre las normas (requiere `GROQ_API_KEY`) |
 
+### Fase 3 · Asistente normativo (LLM + RAG)
+
+```bash
+python scripts/construir_indice_asistente.py --reconstruir   # índice y preguntas de control
+```
+
+El asistente responde preguntas sobre la norma del ICA de un municipio a partir de fragmentos
+de su texto:
+
+1. **Corpus.** Las normas con texto de la carpeta compartida (155 documentos de 137 municipios)
+   y el Decreto 0040 de 2022 de Bucaramanga, en fragmentos de 1.500 caracteres. Cada fragmento
+   conserva el título del capítulo al que pertenece, aunque esté en otra página. Los PDF
+   escaneados, que no tienen texto, quedan fuera.
+2. **Recuperación.** TF-IDF sobre raíces de palabras y pares de raíces, filtrado por municipio:
+   nunca se mezclan normas de dos municipios. A los mejores resultados se suma el fragmento
+   siguiente del mismo documento, porque un artículo suele continuar en la página siguiente.
+3. **Generación.** `openai/gpt-oss-120b` en Groq responde solo con esos fragmentos y cita norma
+   y página; si no encuentra la respuesta, lo dice. Solo se envía al modelo texto de normas
+   públicas.
+4. **Verificación.** Cada cita de la respuesta se contrasta con los fragmentos consultados; las
+   que no corresponden se señalan al usuario.
+
+La evaluación con preguntas de control sobre Bucaramanga, con respuesta conocida, queda en
+`reports/fase3/evaluacion_asistente.csv`. El índice se guarda en `data/interim/asistente` y
+no se publica en el repositorio, porque se construye a partir de `data/raw`. El plan gratuito
+de Groq admite 200.000 tokens diarios, unas 40 consultas.
+
 ## Conjunto de datos
 
 | Archivo | Unidad de observación |
