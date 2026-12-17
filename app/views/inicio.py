@@ -101,11 +101,11 @@ fig.add_annotation(
     xanchor="right",
     yanchor="top",
     align="right",
-    font=dict(size=11, color="#5B6675"),
+    font=dict(size=11, color="#6B655B"),
     xshift=-6,
 )
 fig.update_layout(barmode="stack", bargap=0.25)
-fig.update_yaxes(tickformat=",.0f", title=EJE_MM, title_font=dict(size=12, color="#5B6675"))
+fig.update_yaxes(tickformat=",.0f", title=EJE_MM, title_font=dict(size=12, color="#6B655B"))
 fig.update_xaxes(dtick=1, title=None)
 st.plotly_chart(ajustar(fig, 400), use_container_width=True, config=CONFIG)
 nota_fuente(
@@ -128,7 +128,7 @@ with col_a:
             hovertemplate="%{x}: %{y} municipios<extra></extra>",
         )
     )
-    fig.update_yaxes(title="Municipios", title_font=dict(size=12, color="#5B6675"))
+    fig.update_yaxes(title="Municipios", title_font=dict(size=12, color="#6B655B"))
     fig.update_xaxes(title=None)
     st.plotly_chart(ajustar(fig, 300), use_container_width=True, config=CONFIG)
     sin_anio = norm.normas["anio_norma"].isna().sum()

@@ -122,15 +122,20 @@ modelo se guardan en `data/interim/extraccion_llm` para no repetir llamadas.
 `streamlit run app/main.py` abre la plataforma, que lee solo el conjunto publicado en
 `data/processed` (sin datos de demostración):
 
-| Página | Contenido |
-|---|---|
-| Panorama | Indicadores principales, recaudo anual y cobertura del conjunto normativo |
-| Consulta por municipio | Norma vigente, tarifas frente a las medianas del departamento y del conjunto, disposiciones con artículo y página, descargas |
-| Tarifas comparadas | Distribución de la tarifa de una sección CIIU entre municipios y departamentos |
-| Recaudo de Bucaramanga | Serie mensual, estacionalidad antes y después de 2021, resumen anual y contraste con Hacienda |
-| Descargas y diccionario | Archivos CSV del conjunto y descripción de cada campo |
-| Calidad y curaduría | Hallazgos de la matriz de origen, pasos de curaduría y registro de cambios |
-| Asistente normativo | Consultas en lenguaje natural sobre las normas (requiere `GROQ_API_KEY`) |
+| Sección | Página | Contenido |
+|---|---|---|
+| Explorar | Panorama | Indicadores principales, recaudo anual y cobertura del conjunto normativo |
+| Explorar | Consulta por municipio | Norma vigente, tarifas frente a las medianas del departamento y del conjunto, disposiciones con artículo y página, descargas |
+| Explorar | Tarifas comparadas | Distribución de la tarifa de una sección CIIU entre municipios y departamentos |
+| Explorar | Recaudo de Bucaramanga | Serie mensual, estacionalidad antes y después de 2021, resumen anual y contraste con Hacienda |
+| Analizar | Predicción del recaudo | Resultados del experimento de la fase 4: error de cada modelo con datos crudos y curados, meses distintos y pronósticos |
+| Analizar | Calidad y curaduría | Hallazgos de la matriz de origen, pasos de curaduría y registro de cambios |
+| Consultar | Asistente normativo | Consultas en lenguaje natural sobre las normas (requiere `GROQ_API_KEY`) |
+| Consultar | Descargas y diccionario | Archivos CSV del conjunto y descripción de cada campo |
+
+Identidad visual: Newsreader (títulos y cifras), IBM Plex Sans (texto) e IBM Plex Mono (etiquetas y
+fuentes), definidas en `.streamlit/config.toml` y `app/assets/estilo.css`. La paleta de los gráficos
+(azul, terracota y verde) está validada para daltonismo sobre el fondo de la plataforma.
 
 ### Fase 3 · Asistente normativo (LLM + RAG)
 

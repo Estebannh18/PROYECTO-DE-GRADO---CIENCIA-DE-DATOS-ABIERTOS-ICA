@@ -206,3 +206,17 @@ def cargar_reportes_calidad(directorio: Path = DIR_REPORTES) -> dict[str, pd.Dat
         "verificacion": _leer(directorio / "fase2" / "comparacion_verificada.csv"),
         "esquema": _leer(directorio / "fase2" / "validacion_esquema.csv"),
     }
+
+
+def cargar_experimento(directorio: Path = DIR_REPORTES / "fase4") -> dict[str, pd.DataFrame]:
+    """Resultados del experimento de pronóstico con datos crudos y curados (OE4)."""
+    datos = {
+        nombre: _leer(directorio / f"{nombre}.csv")
+        for nombre in ("series_cruda_curada", "pronosticos", "metricas", "efecto_curaduria")
+    }
+    if not datos["pronosticos"].empty:
+        datos["pronosticos"]["fecha"] = pd.to_datetime(datos["pronosticos"]["fecha"])
+    if not datos["series_cruda_curada"].empty:
+        periodo = pd.PeriodIndex(datos["series_cruda_curada"]["periodo"], freq="M")
+        datos["series_cruda_curada"]["fecha"] = periodo.to_timestamp()
+    return datos

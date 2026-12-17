@@ -101,10 +101,10 @@ if len(bucaramanga):
         x=[bucaramanga.iat[0]],
         y=["Santander"],
         mode="markers+text",
-        marker=dict(color="#B4532A", size=11, line=dict(color="white", width=1.5)),
+        marker=dict(color="#D0612F", size=11, line=dict(color="#FBF9F4", width=1.5)),
         text=["Bucaramanga"],
         textposition="top center",
-        textfont=dict(size=11, color="#B4532A"),
+        textfont=dict(size=11, color="#1F1D1A"),
         hovertemplate="Bucaramanga: %{x:.2f} ‰<extra></extra>",
         showlegend=False,
     )
@@ -114,7 +114,7 @@ fig.update_yaxes(
     categoryarray=[d.title() for d in orden],
     tickfont=dict(size=11),
 )
-fig.update_xaxes(title="Tarifa por mil", ticksuffix=" ‰", showgrid=True, gridcolor="#EDF0F3")
+fig.update_xaxes(title="Tarifa por mil", ticksuffix=" ‰", showgrid=True, gridcolor="#ECE7DC")
 st.plotly_chart(
     ajustar(fig, max(360, 30 * len(orden) + 80)), use_container_width=True, config=CONFIG
 )

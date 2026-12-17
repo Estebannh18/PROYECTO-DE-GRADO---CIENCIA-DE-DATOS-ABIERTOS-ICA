@@ -90,7 +90,7 @@ with col_temas:
             y=temas["tema_nombre"],
             x=temas["elementos"],
             orientation="h",
-            marker_color="#E3E7EC",
+            marker_color="#E9E3D6",
             name="Elementos registrados",
             hovertemplate="%{y}: %{x} elementos<extra></extra>",
         )
@@ -103,7 +103,7 @@ with col_temas:
             hovertemplate="%{y}: %{x} contemplados<extra></extra>",
         )
         fig.update_layout(barmode="overlay", bargap=0.35)
-        fig.update_xaxes(title=None, showgrid=True, gridcolor="#EDF0F3")
+        fig.update_xaxes(title=None, showgrid=True, gridcolor="#ECE7DC")
         fig.update_yaxes(title=None, tickfont=dict(size=11))
         st.plotly_chart(ajustar(fig, 380), use_container_width=True, config=CONFIG)
 
@@ -146,7 +146,7 @@ else:
         x=graf["mediana_departamento"],
         y=etiquetas,
         mode="markers",
-        marker=dict(symbol="diamond-open", size=10, line=dict(width=2, color="#B4532A")),
+        marker=dict(symbol="diamond-open", size=10, line=dict(width=2, color="#D0612F")),
         name=f"Mediana de {departamento.title()} (tarifa máxima)",
         hovertemplate="Mediana departamental: %{x:.2f} ‰<extra></extra>",
     )

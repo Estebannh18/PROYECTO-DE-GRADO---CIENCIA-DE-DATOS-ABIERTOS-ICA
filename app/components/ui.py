@@ -48,6 +48,23 @@ def seccion(titulo: str, subtitulo: str = "") -> None:
     st.markdown(f'<div class="sec"><h3>{escape(titulo)}</h3>{sub}</div>', unsafe_allow_html=True)
 
 
+def hallazgo(html: str) -> None:
+    """Una idea principal de la página, en serif y entre filetes. Admite <strong>."""
+    st.markdown(f'<div class="hallazgo">{html}</div>', unsafe_allow_html=True)
+
+
+def cabecera_lateral() -> None:
+    st.markdown(
+        """<div class="cabecera">
+             <div class="sello">UTS · Datos abiertos</div>
+             <div class="nombre">El ICA en cifras</div>
+             <div class="lema">Normas del Impuesto de Industria y Comercio en Colombia y recaudo
+             de Bucaramanga, curados a partir de fuentes oficiales.</div>
+           </div>""",
+        unsafe_allow_html=True,
+    )
+
+
 def nota_fuente(texto: str) -> None:
     """Fuente de una cifra o gráfico, en letra pequeña bajo el elemento."""
     st.markdown(f'<div class="nota-fuente">{texto}</div>', unsafe_allow_html=True)

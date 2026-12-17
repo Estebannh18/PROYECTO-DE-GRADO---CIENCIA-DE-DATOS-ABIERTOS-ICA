@@ -1,32 +1,68 @@
-"""Plantilla visual única para todos los gráficos Plotly de la plataforma."""
+"""Plantilla visual única para todos los gráficos Plotly de la plataforma.
+
+Paleta categórica validada para daltonismo sobre el fondo #FBF9F4 (separación ΔE ≥ 11 entre
+colores vecinos en deuteranopía y protanopía, contraste ≥ 3:1): azul tinta, terracota, verde.
+El azul es la serie principal; la terracota marca lo que se destaca (Bucaramanga, la serie
+cruda) y el gris cálido es contexto.
+"""
 
 from __future__ import annotations
 
 import plotly.graph_objects as go
 import plotly.io as pio
 
-PALETA = ["#0F6E6E", "#3F4C9A", "#B4532A", "#9A6A12", "#5B6675", "#2F855A"]
-COLOR_PRINCIPAL = "#0F6E6E"
-COLOR_SUAVE = "#A9CFCC"
-COLOR_NEUTRO = "#8A94A3"
+AZUL, TERRACOTA, VERDE = "#2E66A8", "#D0612F", "#2B9A80"
+PALETA = [AZUL, TERRACOTA, VERDE]
+COLOR_PRINCIPAL = AZUL
+COLOR_DESTACADO = TERRACOTA
+COLOR_SUAVE = "#A9C1DE"  # azul claro para la parte secundaria de una barra apilada
+COLOR_NEUTRO = "#A39C90"  # gris cálido: contexto, nunca una serie más
+COLOR_FONDO_SERIE = "#E9E3D6"  # barras de referencia (p. ej. elementos registrados)
+COLOR_REJILLA = "#ECE7DC"
+TINTA, TINTA_2 = "#1F1D1A", "#6B655B"
 COLOR_REGIMEN = {
-    "2010-2020: declaración anual": "#8A94A3",
-    "2021 en adelante: retención": "#0F6E6E",
+    "2010-2020: declaración anual": COLOR_NEUTRO,
+    "2021 en adelante: retención": AZUL,
 }
 CONFIG = {"displayModeBar": False}
 
+_SANS = "IBM Plex Sans, Segoe UI, sans-serif"
+
 pio.templates["ica"] = go.layout.Template(
     layout=go.Layout(
-        font=dict(family="Inter, system-ui, sans-serif", size=13, color="#1C2430"),
+        font=dict(family=_SANS, size=13, color=TINTA),
         colorway=PALETA,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         margin=dict(l=8, r=8, t=36, b=8),
-        title=dict(font=dict(size=14, color="#1C2430"), x=0, xanchor="left"),
-        xaxis=dict(showgrid=False, linecolor="#C9D0D8", ticks="outside", tickcolor="#C9D0D8"),
-        yaxis=dict(gridcolor="#EDF0F3", zeroline=False, linecolor="rgba(0,0,0,0)"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, title_text=""),
-        hoverlabel=dict(bgcolor="white", bordercolor="#C9D0D8", font=dict(family="Inter", size=12)),
+        title=dict(font=dict(family="Newsreader, Georgia, serif", size=17, color=TINTA), x=0),
+        xaxis=dict(
+            showgrid=False,
+            linecolor="#BDB5A6",
+            ticks="outside",
+            tickcolor="#BDB5A6",
+            tickfont=dict(color=TINTA_2, size=12),
+            title_font=dict(color=TINTA_2, size=12),
+        ),
+        yaxis=dict(
+            gridcolor=COLOR_REJILLA,
+            zeroline=False,
+            linecolor="rgba(0,0,0,0)",
+            tickfont=dict(color=TINTA_2, size=12),
+            title_font=dict(color=TINTA_2, size=12),
+        ),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="left",
+            x=0,
+            title_text="",
+            font=dict(size=12, color=TINTA_2),
+        ),
+        hoverlabel=dict(
+            bgcolor="#FFFFFF", bordercolor="#BDB5A6", font=dict(family=_SANS, size=12, color=TINTA)
+        ),
         separators=",.",
     )
 )

@@ -55,15 +55,15 @@ with pestana_serie:
         fig.add_vrect(
             x0=pd.Timestamp(ANIO_CAMBIO_REGIMEN, 1, 1),
             x1=vista["fecha"].max(),
-            fillcolor="#E6F2F1",
+            fillcolor="#EAF0F7",
             opacity=0.5,
             line_width=0,
             layer="below",
             annotation_text="Retención y autorretención",
             annotation_position="top left",
-            annotation_font=dict(size=11, color="#5B6675"),
+            annotation_font=dict(size=11, color="#6B655B"),
         )
-    fig.update_yaxes(tickformat=",.0f", title=EJE_MM, title_font=dict(size=12, color="#5B6675"))
+    fig.update_yaxes(tickformat=",.0f", title=EJE_MM, title_font=dict(size=12, color="#6B655B"))
     fig.update_xaxes(title=None)
     st.plotly_chart(ajustar(fig, 420), use_container_width=True, config=CONFIG)
     faltantes = vista[vista["recaudo_mes"].isna()]["periodo"].tolist()

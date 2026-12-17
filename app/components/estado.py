@@ -40,3 +40,10 @@ def reportes_calidad() -> dict[str, pd.DataFrame]:
     from ica.datos.publicado import cargar_reportes_calidad
 
     return cargar_reportes_calidad()
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def experimento() -> dict[str, pd.DataFrame]:
+    from ica.datos.publicado import cargar_experimento
+
+    return cargar_experimento()

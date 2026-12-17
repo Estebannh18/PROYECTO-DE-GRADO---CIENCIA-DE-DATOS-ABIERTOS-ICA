@@ -11,56 +11,46 @@ sys.path.insert(0, str(RAIZ / "src"))
 import streamlit as st  # noqa: E402
 
 st.set_page_config(
-    page_title="ICA · Datos abiertos",
+    page_title="El ICA en cifras · Datos abiertos",
     page_icon=":material/account_balance:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-from components.ui import aplicar_estilo  # noqa: E402
+from components.ui import aplicar_estilo, cabecera_lateral  # noqa: E402
 
 aplicar_estilo()
 
 VISTAS = Path(__file__).parent / "views"
+
+
+def pagina(archivo: str, titulo: str, icono: str, **kwargs) -> st.Page:
+    return st.Page(VISTAS / archivo, title=titulo, icon=f":material/{icono}:", **kwargs)
+
+
 navegacion = st.navigation(
     {
-        "Conjunto de datos": [
-            st.Page(
-                VISTAS / "inicio.py", title="Panorama", icon=":material/dashboard:", default=True
-            ),
-            st.Page(
-                VISTAS / "municipio.py",
-                title="Consulta por municipio",
-                icon=":material/location_city:",
-            ),
-            st.Page(VISTAS / "tarifas.py", title="Tarifas comparadas", icon=":material/compare:"),
-            st.Page(
-                VISTAS / "recaudo.py",
-                title="Recaudo de Bucaramanga",
-                icon=":material/monitoring:",
-            ),
-            st.Page(
-                VISTAS / "datos.py", title="Descargas y diccionario", icon=":material/download:"
-            ),
+        "Explorar": [
+            pagina("inicio.py", "Panorama", "space_dashboard", default=True),
+            pagina("municipio.py", "Consulta por municipio", "location_city"),
+            pagina("tarifas.py", "Tarifas comparadas", "stacked_bar_chart"),
+            pagina("recaudo.py", "Recaudo de Bucaramanga", "show_chart"),
         ],
-        "Curaduría": [
-            st.Page(
-                VISTAS / "calidad.py", title="Calidad y curaduría", icon=":material/fact_check:"
-            ),
-            st.Page(VISTAS / "asistente.py", title="Asistente normativo", icon=":material/forum:"),
+        "Analizar": [
+            pagina("prediccion.py", "Predicción del recaudo", "query_stats"),
+            pagina("calidad.py", "Calidad y curaduría", "fact_check"),
+        ],
+        "Consultar": [
+            pagina("asistente.py", "Asistente normativo", "forum"),
+            pagina("datos.py", "Descargas y diccionario", "download"),
         ],
         "Proyecto": [
-            st.Page(VISTAS / "acerca.py", title="Metodología y metadatos", icon=":material/info:"),
+            pagina("acerca.py", "Metodología y metadatos", "menu_book"),
         ],
     }
 )
 
 with st.sidebar:
-    st.markdown(
-        "**ICA · Datos abiertos**  \n"
-        "<span style='color:#5B6675;font-size:.85rem'>Impuesto de Industria y Comercio en "
-        "Colombia y recaudo de Bucaramanga</span>",
-        unsafe_allow_html=True,
-    )
+    cabecera_lateral()
 
 navegacion.run()
