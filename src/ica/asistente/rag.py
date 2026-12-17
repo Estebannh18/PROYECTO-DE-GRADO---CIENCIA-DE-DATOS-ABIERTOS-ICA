@@ -40,6 +40,7 @@ from ica.config import (
     GROQ_MODEL,
     groq_api_key,
 )
+from ica.datos.anonimizacion import anonimizar
 from ica.extraccion.documentos import Fragmento, leer_pdf
 
 RUTA_INDICE = DIR_INTERIM / "asistente" / "indice_normas.pkl"
@@ -250,15 +251,16 @@ class Indice:
         elegidas = [int(filas[i]) for i in orden]
         puntajes = {int(filas[i]): float(similitud[i]) for i in orden}
         documentos = self.fragmentos["documento"].to_numpy()
-        for fila in elegidas[:contiguos]:
-            siguiente = fila + 1
-            if (
-                siguiente < len(documentos)
-                and documentos[siguiente] == documentos[fila]
-                and siguiente not in puntajes
-            ):
-                puntajes[siguiente] = 0.0
-                elegidas.append(siguiente)
+        for rango, fila in enumerate(elegidas[:contiguos]):
+            # Al mejor resultado se le suman los dos fragmentos que le siguen en el documento y a
+            # los demás uno: la tarifa de un capítulo suele quedar un par de fragmentos después
+            # del título (avisos y tableros empieza en la p. 33 y su tarifa está en la p. 34).
+            for siguiente in range(fila + 1, fila + (3 if rango == 0 else 2)):
+                if siguiente >= len(documentos) or documentos[siguiente] != documentos[fila]:
+                    break
+                if siguiente not in puntajes:
+                    puntajes[siguiente] = 0.0
+                    elegidas.append(siguiente)
         return [self._recuperado(f, puntajes[f]) for f in elegidas]
 
 
@@ -318,32 +320,6 @@ def indice_desde_corpus(corpus: pd.DataFrame, huella: str = "") -> Indice:
     # Términos descartados por frecuencia: no se usan al buscar y ocupan cientos de MB.
     vectorizador.stop_words_ = None
     return Indice(corpus.reset_index(drop=True), vectorizador, matriz, huella)
-
-
-# Cualquier palabra con «@»: incluye correos deformados por el OCR («concejo@hotm.il.com»).
-_CORREO = re.compile(r"[^\s\[\]]*@[^\s\[\]]+")
-# Celulares (10 dígitos que empiezan por 3) y fijos solo cuando los precede una etiqueta,
-# para no confundirlos con números de normas o artículos.
-_CELULAR = re.compile(r"(?:\(?\+?57\)?\s*)?\b3\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b")
-_FIJO = re.compile(
-    r"(?i)\b(tel[ée]fonos?|telefax|tel|fax|pbx|conmutador)(\.?\s*:?\s*)"
-    r"(?:\(?\+?\d{1,3}\)?[\s.-]*)?\d[\d\s.-]{5,12}\d"
-)
-_DOCUMENTO = re.compile(
-    r"(?i)\b(?:c\.\s?c\.|c[ée]dula(?: de ciudadan[íi]a)?)\s*(?:n[o°º]\.?\s*)?\d[\d.,]{5,}"
-)
-
-
-def anonimizar(texto: str) -> str:
-    """Retira del texto publicado correos, teléfonos y números de cédula.
-
-    Las normas son públicas, pero sus encabezados traen datos de contacto y algunas actas
-    números de identificación; nada de eso es necesario para consultar el ICA.
-    """
-    texto = _CORREO.sub("[correo]", texto)
-    texto = _DOCUMENTO.sub("[documento]", texto)
-    texto = _FIJO.sub(r"\1\2[teléfono]", texto)
-    return _CELULAR.sub("[teléfono]", texto)
 
 
 def exportar_corpus(corpus: pd.DataFrame, ruta: Path = RUTA_CORPUS) -> Path:
@@ -476,10 +452,13 @@ def responder(
             raise RuntimeError("Falta GROQ_API_KEY.")
         from groq import Groq
 
-        cliente = Groq(api_key=clave, max_retries=4)
+        # Tiempo máximo por llamada para que la página no quede esperando indefinidamente.
+        cliente = Groq(api_key=clave, max_retries=2, timeout=60.0)
     respuesta = cliente.chat.completions.create(
         model=modelo,
         temperature=0.1,
+        # Tope de la respuesta (incluye el razonamiento del modelo): acota el consumo de la cuota.
+        max_completion_tokens=4096,
         messages=mensajes_consulta(pregunta, municipio, recuperados, historial),
     )
     return normalizar_citas((respuesta.choices[0].message.content or "").strip()), recuperados

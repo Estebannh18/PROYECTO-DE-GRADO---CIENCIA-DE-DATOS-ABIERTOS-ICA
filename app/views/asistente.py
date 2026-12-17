@@ -1,3 +1,5 @@
+import time
+from collections import deque
 from html import escape
 
 import streamlit as st
@@ -13,6 +15,43 @@ encabezado(
     "construyen solo con los fragmentos recuperados de esa norma y citan documento y página.",
     etiqueta="LLM + RAG",
 )
+
+
+# La plataforma es pública y el plan gratuito de Groq tiene una cuota diaria compartida: se limitan
+# las consultas por visitante y por hora para que nadie la agote solo.
+MAX_CARACTERES = 400
+MAX_POR_SESION = 15
+MAX_POR_HORA = 20
+
+
+@st.cache_resource
+def consultas_recientes() -> deque:
+    """Momentos de las consultas de todos los visitantes en la última hora."""
+    return deque()
+
+
+def limite_alcanzado() -> str | None:
+    if st.session_state.get("consultas_sesion", 0) >= MAX_POR_SESION:
+        return (
+            f"Alcanzó el máximo de {MAX_POR_SESION} preguntas por visita. Recargue la página más "
+            "tarde para seguir consultando."
+        )
+    recientes = consultas_recientes()
+    ahora = time.time()
+    while recientes and ahora - recientes[0] > 3600:
+        recientes.popleft()
+    if len(recientes) >= MAX_POR_HORA:
+        minutos = max(1, int((3600 - (ahora - recientes[0])) // 60) + 1)
+        return (
+            "El asistente recibió muchas consultas en la última hora. Intente de nuevo en unos "
+            f"{minutos} minutos."
+        )
+    return None
+
+
+def registrar_consulta() -> None:
+    st.session_state["consultas_sesion"] = st.session_state.get("consultas_sesion", 0) + 1
+    consultas_recientes().append(time.time())
 
 
 @st.cache_resource(show_spinner="Cargando el índice de normas…")
@@ -69,13 +108,14 @@ with st.sidebar:
 
 if not chat:
     st.markdown("**Preguntas de ejemplo**")
+    # Las mismas preguntas de la evaluación (reports/fase3/evaluacion_asistente.csv).
     ejemplos = [
-        "¿Cuál es la tarifa del ICA para restaurantes?",
-        "¿Cuál es la tarifa del impuesto de avisos y tableros?",
-        "¿Quiénes pueden pertenecer al régimen preferencial?",
+        "¿Cuál es la tarifa del ICA para restaurantes, cafés y bares?",
+        "¿Cuál es la base gravable y la tarifa del impuesto de avisos y tableros?",
+        "¿Cuál es el tope de ingresos para pertenecer al régimen preferencial?",
     ]
-    for col, ejemplo in zip(st.columns(len(ejemplos)), ejemplos, strict=True):
-        if col.button(ejemplo, width="stretch"):
+    for ejemplo in ejemplos:
+        if st.button(ejemplo, icon=":material/north_east:"):
             st.session_state.pendiente = ejemplo
             st.rerun()
 
@@ -124,10 +164,14 @@ for mensaje in chat:
         mostrar_aviso(mensaje.get("citas_dudosas", []))
         mostrar_fuentes(mensaje.get("fuentes", []))
 
-pregunta = st.chat_input(f"Pregunte sobre la norma de {municipio}") or st.session_state.pop(
-    "pendiente", None
-)
+pregunta = st.chat_input(
+    f"Pregunte sobre la norma de {municipio}", max_chars=MAX_CARACTERES
+) or st.session_state.pop("pendiente", None)
+if pregunta and (motivo := limite_alcanzado()):
+    st.info(motivo, icon=":material/hourglass_top:")
+    pregunta = None
 if pregunta:
+    registrar_consulta()
     from ica.asistente.rag import citas_no_respaldadas, responder
 
     with st.chat_message("user"):
@@ -170,7 +214,7 @@ if pregunta:
 
 nota_fuente(
     f"Respuestas generadas por el modelo {escape(GROQ_MODEL)} en Groq a partir del texto de la "
-    "norma. Pueden contener errores: verifique siempre contra el documento oficial. Solo se "
-    "envía al modelo texto de normas públicas."
+    "norma. Pueden contener errores: verifique siempre contra el documento oficial. Al modelo "
+    "se envían su pregunta y fragmentos de normas públicas; no escriba datos personales."
 )
 pie_pagina()

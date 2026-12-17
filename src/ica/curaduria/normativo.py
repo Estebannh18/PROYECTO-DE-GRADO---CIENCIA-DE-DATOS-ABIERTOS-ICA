@@ -33,6 +33,7 @@ from difflib import SequenceMatcher
 import pandas as pd
 
 from ica.curaduria.diagnostico import _norm, _vacio, columnas_binarias, columnas_tarifa
+from ica.datos.anonimizacion import anonimizar
 from ica.fuentes.matriz_normativa import ID, HojaMatriz
 
 # Prefijo del nombre de columna -> (sección CIIU Rev. 4 A.C., nombre oficial)
@@ -632,6 +633,14 @@ def curar_matriz(hojas: dict[str, HojaMatriz], divipola: pd.DataFrame) -> Conjun
     curadas = {n: curar_hoja(hojas[n], ref, reg) for n in orden}
     lista = list(curadas.values())
     disposiciones, largo = tablas_contenido(lista)
+    texto = disposiciones["definicion"].astype("string")
+    anonimo = texto.map(anonimizar, na_action="ignore")
+    reg.paso(
+        "disposiciones",
+        "Correos, teléfonos y cédulas retirados del texto de las disposiciones",
+        int((anonimo != texto).fillna(False).sum()),
+    )
+    disposiciones["definicion"] = anonimo.astype(object).where(anonimo.notna(), None)
     variables, caracteristicas = separar_catalogo(largo)
     tarifas = tabla_tarifas(curadas["Tarifas"], reg) if "Tarifas" in curadas else pd.DataFrame()
     return ConjuntoNormativo(

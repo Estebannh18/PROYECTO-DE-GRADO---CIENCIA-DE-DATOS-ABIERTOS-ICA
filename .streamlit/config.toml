@@ -29,6 +29,12 @@ borderColor = "#E2DCCF"
 
 [server]
 headless = true
+enableXsrfProtection = true
+
+[client]
+# En la versión pública no se muestran trazas de error (rutas y código internos).
+showErrorDetails = "none"
+toolbarMode = "viewer"
 
 [browser]
 gatherUsageStats = false

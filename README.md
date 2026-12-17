@@ -230,6 +230,25 @@ git push origin dev:main                   # Streamlit Cloud publica la nueva ve
 Una norma escaneada (sin capa de texto) queda en el inventario pero no en el asistente hasta
 que se le aplique OCR.
 
+## Seguridad y privacidad
+
+- **Secretos.** La clave de Groq vive en `.env` (local) o en los *Secrets* de Streamlit Cloud;
+  ambos están fuera del repositorio. `tests/test_seguridad.py` falla si se versiona un `.env`, un
+  `secrets.toml` o una clave con forma de clave de Groq.
+- **Datos personales.** El conjunto no contiene datos de contribuyentes. Los correos, teléfonos y
+  números de cédula que aparecen en encabezados y pies de las normas se reemplazan por
+  `[correo]`, `[teléfono]` y `[documento]` antes de publicar (`src/ica/datos/anonimizacion.py`),
+  tanto en el texto de las normas como en las disposiciones de la matriz; las pruebas lo verifican.
+- **Asistente.** Al modelo solo se envían la pregunta (máximo 400 caracteres), las últimas cuatro
+  intervenciones y fragmentos de normas públicas. Para que la cuota gratuita de Groq no la agote
+  un solo visitante hay un máximo de 15 preguntas por visita y 20 por hora en toda la plataforma,
+  un tiempo límite de 60 s por llamada y un tope de 4.096 tokens por respuesta. Los errores se
+  muestran sin detalles de la cuenta.
+- **Plataforma.** El HTML que se arma con datos se escapa; la versión publicada no muestra trazas
+  de error (`client.showErrorDetails = "none"`) y mantiene la protección XSRF de Streamlit.
+- **Dependencias.** `pip-audit` sin vulnerabilidades conocidas en las librerías de ejecución
+  (diciembre de 2026).
+
 ## Conjunto de datos
 
 | Archivo | Unidad de observación |
