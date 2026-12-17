@@ -155,7 +155,7 @@ fig.update_xaxes(
     gridcolor="#ECE7DC",
     range=[10, efecto["MAPE_cruda"].max() + 7],
 )
-st.plotly_chart(ajustar(fig, 360), use_container_width=True, config=CONFIG)
+st.plotly_chart(ajustar(fig, 360), width="stretch", config=CONFIG)
 nota_fuente(
     "Validación con origen móvil: cada mes se pronostica con un modelo entrenado solo con los "
     "meses anteriores. «Significativa»: prueba de Diebold-Mariano al 5 % con ajuste de Holm por "
@@ -174,7 +174,7 @@ with st.expander("Ver la tabla de resultados"):
             "p_holm": "Valor p (Holm)",
         }
     )
-    st.dataframe(tabla.round(3), use_container_width=True)
+    st.dataframe(tabla.round(3), width="stretch")
 
 # ---------------------------------------------------------------------------------------------
 seccion(
@@ -231,7 +231,7 @@ if not marzo.empty:
         font=dict(size=11, color=TINTA_2),
     )
 fig.update_yaxes(title=EJE_MM, tickformat=",.0f")
-st.plotly_chart(ajustar(fig, 380), use_container_width=True, config=CONFIG)
+st.plotly_chart(ajustar(fig, 380), width="stretch", config=CONFIG)
 with st.expander(f"Ver los {len(distintos)} meses distintos y su causa"):
     vista = distintos.assign(
         curada=lambda d: (d["curada"] / MIL_MILLONES).round(2),
@@ -249,7 +249,7 @@ with st.expander(f"Ver los {len(distintos)} meses distintos y su causa"):
             }
         ),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
 # ---------------------------------------------------------------------------------------------
@@ -296,7 +296,7 @@ fig.add_annotation(
     font=dict(size=11, color=TINTA_2),
 )
 fig.update_yaxes(title=EJE_MM, tickformat=",.0f")
-st.plotly_chart(ajustar(fig, 400), use_container_width=True, config=CONFIG)
+st.plotly_chart(ajustar(fig, 400), width="stretch", config=CONFIG)
 
 # ---------------------------------------------------------------------------------------------
 seccion(
@@ -329,7 +329,7 @@ fig = go.Figure(
 )
 fig.update_yaxes(autorange="reversed", showgrid=False)
 fig.update_xaxes(showgrid=False, ticks="", type="category")
-st.plotly_chart(ajustar(fig, 330), use_container_width=True, config=CONFIG)
+st.plotly_chart(ajustar(fig, 330), width="stretch", config=CONFIG)
 nota_fuente(
     "Azul: la serie curada se equivoca menos ese año; terracota: se equivoca más. La mejora se "
     "concentra en los años siguientes a cada error de la serie cruda (2018-2019 y 2023), porque "

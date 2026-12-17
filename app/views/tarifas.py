@@ -115,9 +115,7 @@ fig.update_yaxes(
     tickfont=dict(size=11),
 )
 fig.update_xaxes(title="Tarifa por mil", ticksuffix=" ‰", showgrid=True, gridcolor="#ECE7DC")
-st.plotly_chart(
-    ajustar(fig, max(360, 30 * len(orden) + 80)), use_container_width=True, config=CONFIG
-)
+st.plotly_chart(ajustar(fig, max(360, 30 * len(orden) + 80)), width="stretch", config=CONFIG)
 nota_fuente(
     "Solo registros con tarifa. Las secciones CIIU agrupan actividades con tarifas distintas; "
     "por eso cada municipio registra una tarifa mínima y una máxima por sección."
@@ -138,7 +136,7 @@ for col, titulo, asc in ((c1, "Más altas", False), (c2, "Más bajas", True)):
                 Departamento=lambda d: d["Departamento"].str.title(),
             ),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
 
 fuera = datos[datos["fuera_rango_legal"]]

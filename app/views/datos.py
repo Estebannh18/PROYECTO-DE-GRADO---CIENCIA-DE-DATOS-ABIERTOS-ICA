@@ -33,7 +33,7 @@ for grupo, titulo, subtitulo in (
             nombre,
             "text/csv",
             key=archivo["archivo"],
-            use_container_width=True,
+            width="stretch",
         )
 
 nota_fuente(
@@ -50,7 +50,7 @@ with pestana_norm:
             st.dataframe(
                 dic[dic["tabla"].eq(tabla)].drop(columns="tabla"),
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
                 column_config={
                     "campo": "Campo",
                     "tipo": "Tipo",

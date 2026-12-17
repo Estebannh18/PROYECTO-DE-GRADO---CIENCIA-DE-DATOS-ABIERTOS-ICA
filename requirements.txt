@@ -1,6 +1,6 @@
 # Dependencias de ejecución (plataforma + pipeline).
 # Streamlit Community Cloud instala desde este archivo.
-streamlit>=1.40
+streamlit>=1.50,<2
 pandas>=2.2
 numpy>=1.26
 plotly>=5.24

@@ -81,7 +81,7 @@ if not hallazgos.empty:
     )
     fig.update_xaxes(visible=False, range=[0, por_dim["registros"].max() * 1.3])
     fig.update_yaxes(title=None)
-    st.plotly_chart(ajustar(fig, 260), use_container_width=True, config=CONFIG)
+    st.plotly_chart(ajustar(fig, 260), width="stretch", config=CONFIG)
 
     with st.expander("Ver el detalle de los hallazgos"):
         hojas = ["Todas"] + sorted(hallazgos["hoja"].unique())
@@ -90,7 +90,7 @@ if not hallazgos.empty:
         st.dataframe(
             detalle.sort_values("registros", ascending=False),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "hoja": "Hoja",
                 "dimension": "Dimensión",
@@ -113,7 +113,7 @@ pasos = (
 st.dataframe(
     pasos,
     hide_index=True,
-    use_container_width=True,
+    width="stretch",
     column_config={
         "paso": "Paso",
         "tablas": st.column_config.NumberColumn("Hojas o tablas"),
@@ -130,7 +130,7 @@ reglas = norm.cambios["regla"].str.replace(r"fila \d+", "fila N", regex=True).va
 st.dataframe(
     reglas.rename_axis("regla").reset_index(name="celdas"),
     hide_index=True,
-    use_container_width=True,
+    width="stretch",
     column_config={"regla": "Regla aplicada", "celdas": "Celdas"},
 )
 st.download_button(
@@ -148,7 +148,7 @@ if verif is not None:
     st.dataframe(
         rep["verificacion"],
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         column_config={
             "indicador": "Indicador",
             "matriz_original": st.column_config.NumberColumn("Matriz original", format="%d"),

@@ -105,7 +105,7 @@ with col_temas:
         fig.update_layout(barmode="overlay", bargap=0.35)
         fig.update_xaxes(title=None, showgrid=True, gridcolor="#ECE7DC")
         fig.update_yaxes(title=None, tickfont=dict(size=11))
-        st.plotly_chart(ajustar(fig, 380), use_container_width=True, config=CONFIG)
+        st.plotly_chart(ajustar(fig, 380), width="stretch", config=CONFIG)
 
 seccion(
     "Tarifas por sección CIIU",
@@ -160,9 +160,7 @@ else:
     )
     fig.update_xaxes(title="Tarifa por mil", ticksuffix=" ‰", rangemode="tozero")
     fig.update_yaxes(title=None, tickfont=dict(size=11))
-    st.plotly_chart(
-        ajustar(fig, max(320, 26 * len(graf) + 80)), use_container_width=True, config=CONFIG
-    )
+    st.plotly_chart(ajustar(fig, max(320, 26 * len(graf) + 80)), width="stretch", config=CONFIG)
     sin_tarifa = tarifas[~tarifas["estado_tarifa"].eq("con_tarifa")]
     if len(sin_tarifa):
         nota_fuente(
@@ -174,7 +172,7 @@ else:
         st.dataframe(
             tarifas,
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "seccion_ciiu": "Sección",
                 "actividad_economica": "Actividad económica",
@@ -230,14 +228,14 @@ c1.download_button(
     estado.csv_bytes(norm.tarifas[norm.tarifas["codigo_dane"].eq(codigo)]),
     f"tarifas_{sufijo}.csv",
     "text/csv",
-    use_container_width=True,
+    width="stretch",
 )
 c2.download_button(
     "Disposiciones (CSV)",
     estado.csv_bytes(disp),
     f"disposiciones_{sufijo}.csv",
     "text/csv",
-    use_container_width=True,
+    width="stretch",
 )
 caract = norm.caracteristicas[norm.caracteristicas["codigo_dane"].eq(codigo)].merge(
     norm.variables, on="id_variable", how="left"
@@ -247,6 +245,6 @@ c3.download_button(
     estado.csv_bytes(caract),
     f"caracteristicas_{sufijo}.csv",
     "text/csv",
-    use_container_width=True,
+    width="stretch",
 )
 pie_pagina()

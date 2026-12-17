@@ -63,7 +63,7 @@ conversaciones = st.session_state.setdefault("chat_por_municipio", {})
 chat = conversaciones.setdefault(codigo, [])
 
 with st.sidebar:
-    if st.button("Nueva conversación", use_container_width=True):
+    if st.button("Nueva conversación", width="stretch"):
         conversaciones[codigo] = []
         st.rerun()
 
@@ -75,7 +75,7 @@ if not chat:
         "¿Quiénes pueden pertenecer al régimen preferencial?",
     ]
     for col, ejemplo in zip(st.columns(len(ejemplos)), ejemplos, strict=True):
-        if col.button(ejemplo, use_container_width=True):
+        if col.button(ejemplo, width="stretch"):
             st.session_state.pendiente = ejemplo
             st.rerun()
 

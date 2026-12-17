@@ -107,7 +107,7 @@ fig.add_annotation(
 fig.update_layout(barmode="stack", bargap=0.25)
 fig.update_yaxes(tickformat=",.0f", title=EJE_MM, title_font=dict(size=12, color="#6B655B"))
 fig.update_xaxes(dtick=1, title=None)
-st.plotly_chart(ajustar(fig, 400), use_container_width=True, config=CONFIG)
+st.plotly_chart(ajustar(fig, 400), width="stretch", config=CONFIG)
 nota_fuente(
     "Fuente: Alcaldía de Bucaramanga, ejecución presupuestal de ingresos (2010-2026). "
     "2011 tiene meses sin reporte, pero su cifra anual sale del acumulado de diciembre. El año "
@@ -130,7 +130,7 @@ with col_a:
     )
     fig.update_yaxes(title="Municipios", title_font=dict(size=12, color="#6B655B"))
     fig.update_xaxes(title=None)
-    st.plotly_chart(ajustar(fig, 300), use_container_width=True, config=CONFIG)
+    st.plotly_chart(ajustar(fig, 300), width="stretch", config=CONFIG)
     sin_anio = norm.normas["anio_norma"].isna().sum()
     nota_fuente(f"{sin_anio} municipios no registran el año de su norma en la matriz de origen.")
 
@@ -151,9 +151,7 @@ with col_b:
     )
     fig.update_xaxes(visible=False, range=[0, deptos.max() * 1.15])
     fig.update_yaxes(title=None, tickfont=dict(size=11))
-    st.plotly_chart(
-        ajustar(fig, max(300, 18 * len(deptos))), use_container_width=True, config=CONFIG
-    )
+    st.plotly_chart(ajustar(fig, max(300, 18 * len(deptos))), width="stretch", config=CONFIG)
 
 nota_fuente(
     "Fuente del conjunto normativo: matriz de normas municipales del ICA entregada por la "

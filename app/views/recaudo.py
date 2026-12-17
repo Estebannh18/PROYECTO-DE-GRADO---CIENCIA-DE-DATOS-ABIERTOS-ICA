@@ -65,7 +65,7 @@ with pestana_serie:
         )
     fig.update_yaxes(tickformat=",.0f", title=EJE_MM, title_font=dict(size=12, color="#6B655B"))
     fig.update_xaxes(title=None)
-    st.plotly_chart(ajustar(fig, 420), use_container_width=True, config=CONFIG)
+    st.plotly_chart(ajustar(fig, 420), width="stretch", config=CONFIG)
     faltantes = vista[vista["recaudo_mes"].isna()]["periodo"].tolist()
     nota_fuente(
         "Los cortes en la línea son meses sin reporte publicado"
@@ -78,7 +78,7 @@ with pestana_serie:
     st.dataframe(
         metodos,
         hide_index=True,
-        use_container_width=False,
+        width="content",
         column_config={"método": "Método", "meses": "Meses"},
     )
 
@@ -95,7 +95,7 @@ with pestana_estacional:
         )
     fig.update_layout(barmode="group", bargap=0.2)
     fig.update_yaxes(title="% del recaudo del año", ticksuffix=" %")
-    st.plotly_chart(ajustar(fig, 400), use_container_width=True, config=CONFIG)
+    st.plotly_chart(ajustar(fig, 400), width="stretch", config=CONFIG)
     nota_fuente(
         "Promedio de la participación de cada mes en el recaudo anual, solo con años completos. "
         "Hasta 2020 el impuesto se pagaba con la declaración anual (vencimiento en marzo). Desde "
@@ -127,7 +127,7 @@ with pestana_anual:
     st.dataframe(
         tabla,
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         column_config={
             "anio": st.column_config.NumberColumn("Año", format="%d"),
             "recaudo": st.column_config.NumberColumn("Recaudo (mil M)", format="%.1f"),
@@ -151,14 +151,14 @@ with pestana_anual:
         estado.csv_bytes(mensual.drop(columns="fecha")),
         "recaudo_ica_mensual.csv",
         "text/csv",
-        use_container_width=True,
+        width="stretch",
     )
     c2.download_button(
         "Descargar resumen anual (CSV)",
         estado.csv_bytes(rec.anual),
         "recaudo_ica_anual.csv",
         "text/csv",
-        use_container_width=True,
+        width="stretch",
     )
 
 with pestana_verificacion:
@@ -187,7 +187,7 @@ with pestana_verificacion:
                 ]
             ],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "informe": "Informe",
                 "periodo": "Corte",
@@ -208,7 +208,7 @@ with pestana_verificacion:
     st.dataframe(
         reportes[["anio", "mes", "archivo", "formato", "nota", "url"]],
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         column_config={
             "anio": st.column_config.NumberColumn("Año", format="%d"),
             "mes": "Mes",
