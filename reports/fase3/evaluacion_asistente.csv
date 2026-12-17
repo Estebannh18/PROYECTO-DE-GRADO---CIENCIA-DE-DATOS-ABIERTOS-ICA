@@ -3,7 +3,7 @@ numero,pregunta,pagina_esperada,paginas_recuperadas,recuperacion_correcta,respue
 2,¿Qué tarifa paga la actividad financiera vigilada por la Superintendencia Financiera?,25.0,25 22 26 81 19 20 26 22 26,True,True,,2.0,"La actividad financiera ejercida por entidades vigiladas por la Superintendencia Financiera de Colombia tiene una tarifa de **14 por mil** (código 400)[Decreto 0040 de 2022, p. 25]."
 3,¿Cuál es la tarifa del ICA para la industria del cuero?,24.0,24 6 24 126 11 28 24 6,True,True,,1.7,"La tarifa del Impuesto de Industria y Comercio para la **industria del cuero** es **5 por mil** sobre la base gravable [Decreto 0040 de 2022, p. 24]."
 4,¿Cuál es la base gravable y la tarifa del impuesto de avisos y tableros?,34.0,33 6 77 101 34 29 33 6 77,True,True,,2.5,"La base gravable del impuesto de avisos y tableros es **el impuesto a cargo total de Industria y Comercio** del contribuyente, y la tarifa que se aplica sobre esa base es **una tarifa fija del 15 %**[Decreto 0040 de 2022, p. 34]."
-5,¿Cuál es la tarifa de la sobretasa bomberil?,34.0,34 34 74 109 106 106 35 74,True,True,,27.6,"La normativa del municipio indica dos tarifas distintas para la sobretasa bomberil:
+5,¿Cuál es la tarifa de la sobretasa bomberil?,34.0,34 34 74 109 106 106 35 74,True,False,,27.6,"La normativa del municipio indica dos tarifas distintas para la sobretasa bomberil:
 
 * **10 %** del valor del impuesto de industria y comercio — según el Artículo 102 del Acuerdo 033 de 2020 [Decreto 0040 de 2022, p. 34].  
 * **15 %** del impuesto a cargo total de industria y comercio — según el Artículo 95 del mismo decreto [Decreto 0040 de 2022, p. 34].

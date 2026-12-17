@@ -441,6 +441,24 @@ def mensajes_consulta(
     return mensajes
 
 
+def huella_asistente(modelo: str = GROQ_MODEL) -> str:
+    """Identifica la versión del asistente: modelo, prompt y forma de armar el contexto.
+
+    Permite saber con qué versión se obtuvo cada respuesta de la evaluación.
+    """
+    import inspect
+
+    partes = [
+        modelo,
+        PROMPT_ASISTENTE,
+        str(VERSION_INDICE),
+        inspect.getsource(mensajes_consulta),
+        inspect.getsource(describir_seccion),
+        inspect.getsource(Indice.buscar),
+    ]
+    return hashlib.sha256("|".join(partes).encode()).hexdigest()[:10]
+
+
 def responder(
     pregunta: str,
     indice: Indice,

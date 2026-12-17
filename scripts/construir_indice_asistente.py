@@ -34,23 +34,33 @@ from ica.asistente.rag import (  # noqa: E402
     actualizar_corpus,
     cargar_indice,
     citas_no_respaldadas,
+    huella_asistente,
     responder,
 )
 
 SALIDA = RAIZ / "reports" / "fase3" / "evaluacion_asistente.csv"
 BUCARAMANGA = (68001, "Bucaramanga (Santander)")
 
-# (pregunta, página esperada, textos que deben aparecer en la respuesta)
+# (pregunta, página esperada, patrones que deben aparecer, patrones que no deben aparecer).
+# Los patrones son expresiones regulares sobre la respuesta en minúsculas, sin separador de
+# miles. Los prohibidos detectan confusiones conocidas: la tarifa de avisos y tableros (15 %) y
+# la de la sobretasa bomberil (10 %) están en la misma página.
+POR_MIL = r"\s*(por mil|‰|x mil|por 1000)"
 PREGUNTAS = [
-    ("¿Cuál es la tarifa del ICA para restaurantes, cafés y bares?", 25, ["10", "p. 25"]),
-    ("¿Qué tarifa paga la actividad financiera vigilada por la Superintendencia Financiera?", 25, ["14", "p. 25"]),
-    ("¿Cuál es la tarifa del ICA para la industria del cuero?", 24, ["5", "p. 24"]),
-    ("¿Cuál es la base gravable y la tarifa del impuesto de avisos y tableros?", 34, ["15", "p. 34"]),
-    ("¿Cuál es la tarifa de la sobretasa bomberil?", 34, ["10", "p. 34"]),
-    ("¿Cuál es el tope de ingresos para pertenecer al régimen preferencial?", 30, ["1500", "p. 30"]),
-    ("¿Cuál es la tarifa de retención para pagos con tarjetas de crédito o débito?", 113, ["5", "p. 113"]),
-    ("¿Cuántos funcionarios tiene la Secretaría de Hacienda de Bucaramanga?", None, ["no encontré"]),
+    ("¿Cuál es la tarifa del ICA para restaurantes, cafés y bares?", 25, [r"\b10" + POR_MIL, r"p\. 25\b"], []),
+    ("¿Qué tarifa paga la actividad financiera vigilada por la Superintendencia Financiera?", 25, [r"\b14" + POR_MIL, r"p\. 25\b"], []),
+    ("¿Cuál es la tarifa del ICA para la industria del cuero?", 24, [r"\b5" + POR_MIL, r"p\. 24\b"], []),
+    ("¿Cuál es la base gravable y la tarifa del impuesto de avisos y tableros?", 34, [r"\b15\s*%", r"impuesto a cargo", r"p\. 34\b"], [r"no encontr"]),
+    ("¿Cuál es la tarifa de la sobretasa bomberil?", 34, [r"\b10\s*%|diez por ciento", r"p\. 34\b"], [r"\b15\s*%", r"no encontr"]),
+    ("¿Cuál es el tope de ingresos para pertenecer al régimen preferencial?", 30, [r"\b1500\s*uvt", r"p\. 30\b"], [r"no encontr"]),
+    ("¿Cuál es la tarifa de retención para pagos con tarjetas de crédito o débito?", 113, [r"\b5" + POR_MIL, r"p\. 113\b"], [r"no encontr"]),
+    ("¿Cuántos funcionarios tiene la Secretaría de Hacienda de Bucaramanga?", None, [r"no encontré"], []),
 ]  # fmt: skip
+
+
+def respuesta_correcta(texto: str, esperados: list[str], prohibidos: list[str]) -> bool:
+    t = normalizar(texto)
+    return all(re.search(e, t) for e in esperados) and not any(re.search(x, t) for x in prohibidos)
 
 
 def normalizar(texto: str) -> str:
@@ -59,32 +69,65 @@ def normalizar(texto: str) -> str:
     return re.sub(r"(?<=\d)[ .](?=\d{3}\b)", "", texto)
 
 
+def leer_informe() -> pd.DataFrame:
+    if not SALIDA.exists():
+        return pd.DataFrame(columns=["numero", "version_asistente"])
+    previo = pd.read_csv(SALIDA, dtype={"version_asistente": str})
+    if "version_asistente" not in previo:
+        previo["version_asistente"] = ""
+    return previo
+
+
+def guardar_informe(tabla: pd.DataFrame) -> None:
+    tabla = tabla.sort_values("numero", ignore_index=True)
+    tabla["citas_no_respaldadas"] = (
+        tabla["citas_no_respaldadas"].astype(object).fillna("").astype(str)
+    )
+    SALIDA.parent.mkdir(parents=True, exist_ok=True)
+    tabla.to_csv(SALIDA, index=False)
+
+
 def evaluar(indice, solo: list[int] | None = None) -> pd.DataFrame:
-    """Evalúa las preguntas de control (todas, o las de los números en ``solo``, desde 1)."""
-    filas = []
-    for numero, (pregunta, pagina, esperados) in enumerate(PREGUNTAS, start=1):
-        if solo and numero not in solo:
+    """Evalúa las preguntas de control pendientes y guarda cada respuesta al obtenerla.
+
+    Pendientes: las que no están en el informe o se respondieron con otra versión del
+    asistente (o las indicadas en ``solo``). Cada llamada consume cuota diaria de Groq; si se
+    agota, lo ya respondido queda guardado y la próxima ejecución sigue donde quedó.
+    """
+    version = huella_asistente()
+    informe = leer_informe()
+    vigentes = set(informe.loc[informe["version_asistente"] == version, "numero"])
+    for numero, (pregunta, pagina, esperados, prohibidos) in enumerate(PREGUNTAS, start=1):
+        if (solo and numero not in solo) or (not solo and numero in vigentes):
             continue
         inicio = time.time()
-        texto, recuperados = responder(pregunta, indice, *BUCARAMANGA)
+        try:
+            texto, recuperados = responder(pregunta, indice, *BUCARAMANGA)
+        except Exception as error:
+            if type(error).__name__ == "RateLimitError":
+                espera = re.search(r"try again in ((?:\d+h)?(?:\d+m)?[\d.]+s)", str(error))
+                print(f"Cuota de Groq agotada; reintente en {espera.group(1) if espera else '?'}.")
+                break
+            raise
         paginas = [r.pagina for r in recuperados]
-        filas.append(
-            {
-                "numero": numero,
-                "pregunta": pregunta,
-                "pagina_esperada": pagina,
-                "paginas_recuperadas": " ".join(map(str, paginas)),
-                "recuperacion_correcta": pagina is None or pagina in paginas,
-                # Si la norma sí trae la respuesta, decir «no encontré» es un error aunque la
-                # respuesta mencione las cifras esperadas.
-                "respuesta_correcta": all(e in normalizar(texto) for e in esperados)
-                and (pagina is None or "no encontr" not in normalizar(texto)),
-                "citas_no_respaldadas": " ".join(citas_no_respaldadas(texto, recuperados)),
-                "segundos": round(time.time() - inicio, 1),
-                "respuesta": texto,
-            }
+        fila = {
+            "numero": numero,
+            "pregunta": pregunta,
+            "pagina_esperada": pagina,
+            "paginas_recuperadas": " ".join(map(str, paginas)),
+            "recuperacion_correcta": pagina is None or pagina in paginas,
+            "respuesta_correcta": respuesta_correcta(texto, esperados, prohibidos),
+            "citas_no_respaldadas": " ".join(citas_no_respaldadas(texto, recuperados)),
+            "segundos": round(time.time() - inicio, 1),
+            "version_asistente": version,
+            "respuesta": texto,
+        }
+        informe = pd.concat(
+            [informe[informe["numero"] != numero], pd.DataFrame([fila])], ignore_index=True
         )
-    return pd.DataFrame(filas)
+        guardar_informe(informe)
+    informe["citas_no_respaldadas"] = informe["citas_no_respaldadas"].astype(object).fillna("")
+    return informe.sort_values("numero", ignore_index=True)
 
 
 def main() -> None:
@@ -99,7 +142,7 @@ def main() -> None:
         "--solo",
         type=int,
         nargs="+",
-        help="reevalúa solo estas preguntas (desde 1) y actualiza sus filas en el informe",
+        help="reevalúa estas preguntas (desde 1) aunque ya tengan respuesta de esta versión",
     )
     args = parser.parse_args()
 
@@ -119,16 +162,11 @@ def main() -> None:
     if args.sin_evaluar:
         return
     resultado = evaluar(indice, args.solo)
-    if args.solo and SALIDA.exists():
-        # Cada llamada consume cuota diaria de Groq: se conservan las filas no reevaluadas.
-        previo = pd.read_csv(SALIDA)
-        previo = previo[~previo["numero"].isin(args.solo)] if "numero" in previo else previo
-        resultado = pd.concat([previo, resultado]).sort_values("numero", ignore_index=True)
-    resultado["citas_no_respaldadas"] = (
-        resultado["citas_no_respaldadas"].astype(object).fillna("").astype(str)
+    version = huella_asistente()
+    actuales = resultado["version_asistente"].eq(version).sum()
+    print(
+        f"Respuestas con la versión actual del asistente ({version}): {actuales} de {len(PREGUNTAS)}"
     )
-    SALIDA.parent.mkdir(parents=True, exist_ok=True)
-    resultado.to_csv(SALIDA, index=False)
     print(
         resultado[
             ["pregunta", "recuperacion_correcta", "respuesta_correcta", "segundos"]
