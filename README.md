@@ -135,7 +135,7 @@ modelo se guardan en `data/interim/extraccion_llm` para no repetir llamadas.
 ### Fase 3 · Asistente normativo (LLM + RAG)
 
 ```bash
-python scripts/construir_indice_asistente.py --reconstruir   # índice y preguntas de control
+python scripts/construir_indice_asistente.py --actualizar-corpus   # texto de las normas, índice y evaluación
 ```
 
 El asistente responde preguntas sobre la norma del ICA de un municipio a partir de fragmentos
@@ -144,7 +144,8 @@ de su texto:
 1. **Corpus.** Las normas con texto de la carpeta compartida (155 documentos de 137 municipios)
    y el Decreto 0040 de 2022 de Bucaramanga, en fragmentos de 1.500 caracteres. Cada fragmento
    conserva el título del capítulo al que pertenece, aunque esté en otra página. Los PDF
-   escaneados, que no tienen texto, quedan fuera.
+   escaneados, que no tienen texto, quedan fuera. Se publica como
+   `normativo/texto_normas.parquet`, sin correos, teléfonos ni números de cédula.
 2. **Recuperación.** TF-IDF sobre raíces de palabras y pares de raíces, filtrado por municipio:
    nunca se mezclan normas de dos municipios. A los mejores resultados se suma el fragmento
    siguiente del mismo documento, porque un artículo suele continuar en la página siguiente.
@@ -155,9 +156,35 @@ de su texto:
    que no corresponden se señalan al usuario.
 
 La evaluación con preguntas de control sobre Bucaramanga, con respuesta conocida, queda en
-`reports/fase3/evaluacion_asistente.csv`. El índice se guarda en `data/interim/asistente` y
-no se publica en el repositorio, porque se construye a partir de `data/raw`. El plan gratuito
-de Groq admite 200.000 tokens diarios, unas 40 consultas.
+`reports/fase3/evaluacion_asistente.csv`. El índice de búsqueda no se versiona: la plataforma
+lo construye desde `texto_normas.parquet` la primera vez que se abre el asistente (unos 40 s) y
+en local lo guarda en `data/interim/asistente`. El plan gratuito de Groq admite 200.000 tokens
+diarios, unas 40 consultas.
+
+## Actualización de los datos
+
+Cada parte del conjunto se regenera con su script; los PDF y reportes originales quedan en
+`data/raw` (local) y en el repositorio solo se publica lo que está en `data/processed`. Al subir
+los cambios a la rama que usa Streamlit Community Cloud, la plataforma se vuelve a desplegar
+sola y reconstruye el índice del asistente si cambió el texto de las normas.
+
+| Qué cambió | Pasos |
+|---|---|
+| **Nuevo mes de recaudo** de Bucaramanga | `descargar_fuentes_bucaramanga.py` (descarga solo los reportes nuevos) → `construir_serie_recaudo.py` → revisar `reports/fase2` |
+| **Nueva norma** o reforma de un municipio | Guardar el PDF en `data/raw/acuerdos` como `<DANE>_<TIPO>-<n>_<año>.pdf` → `diagnosticar_fuentes.py` (inventario; detecta si es escaneado) → `construir_indice_asistente.py --actualizar-corpus` |
+| **Nueva versión de la matriz** normativa | Reemplazar el archivo en `data/raw/matrices` → `curar_matriz.py` (valida el esquema y regenera el diccionario) → revisar la bitácora y la tabla de cambios |
+| **Tarifas de Bucaramanga** por un nuevo acuerdo | Actualizar `data/external/referencias/tarifas_ica_bucaramanga_vigentes.csv` con el acuerdo oficial → `extraer_tarifas_llm.py` |
+
+Después de cualquier actualización:
+
+```bash
+pytest                                     # incluye la coherencia del conjunto publicado
+git add data/processed reports && git commit -m "datos: actualización <periodo>"
+git push                                   # Streamlit Cloud publica la nueva versión
+```
+
+Una norma escaneada (sin capa de texto) queda en el inventario pero no en el asistente hasta
+que se le aplique OCR.
 
 ## Conjunto de datos
 
@@ -170,6 +197,7 @@ de Groq admite 200.000 tokens diarios, unas 40 consultas.
 | `normativo/caracteristicas.csv` | Municipio × característica normativa |
 | `recaudo/recaudo_ica_mensual.csv` | Mes (Bucaramanga) |
 | `recaudo/recaudo_ica_anual.csv` | Año (Bucaramanga) |
+| `normativo/texto_normas.parquet` | Fragmento del texto de una norma (página y capítulo), para el asistente |
 
 Cada carpeta incluye su diccionario de datos (`diccionario_datos.md`).
 

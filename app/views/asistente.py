@@ -34,7 +34,8 @@ idx = indice()
 if idx is None:
     estado_vacio(
         "No hay normas indexadas",
-        "Ejecute scripts/construir_indice_asistente.py con las normas en data/raw.",
+        "Falta data/processed/normativo/texto_normas.parquet; ejecute "
+        "scripts/construir_indice_asistente.py --actualizar-corpus.",
     )
     st.stop()
 

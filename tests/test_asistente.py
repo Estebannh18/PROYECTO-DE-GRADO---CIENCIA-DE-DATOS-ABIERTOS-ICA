@@ -122,3 +122,17 @@ def test_encabezado_indica_el_orden_de_los_capitulos():
     assert describir_seccion("AVISOS / BOMBERIL") == (
         " (el fragmento comienza dentro del capítulo «AVISOS»; luego empieza el capítulo «BOMBERIL»)"
     )
+
+
+def test_anonimizar_retira_contactos_sin_tocar_numeros_de_normas():
+    from ica.asistente.rag import anonimizar
+
+    texto = (
+        "Email: concejo@hotm.il.com cel 3016743027. Conmutador (098) 2548507. "
+        "Firmado C.C. No. 91.234.567. ACUERDO NO. 012 03 21 - 26 de 2021, artículo 302 10."
+    )
+    resultado = anonimizar(texto)
+    assert "@" not in resultado and "3016743027" not in resultado
+    assert "2548507" not in resultado and "91.234.567" not in resultado
+    assert "Conmutador [teléfono]" in resultado and "cel [teléfono]" in resultado
+    assert "ACUERDO NO. 012 03 21 - 26 de 2021, artículo 302 10." in resultado

@@ -1,15 +1,19 @@
-"""Construye el índice del asistente normativo y lo evalúa con preguntas de control.
+"""Actualiza el texto de las normas del asistente, construye su índice y lo evalúa.
 
-Entrada:  normas con capa de texto en data/raw/acuerdos (repositorio de la dirección del
-          proyecto) y el Decreto 0040 de 2022 de Bucaramanga (data/raw/bucaramanga/normas).
-Salida:   data/interim/asistente/indice_normas.pkl  (no se versiona: contiene el texto)
-          reports/fase3/evaluacion_asistente.csv    resultado de cada pregunta de control
+Con --actualizar-corpus:
+  Entrada: normas en PDF de data/raw/acuerdos (repositorio de la dirección del proyecto) y el
+           Decreto 0040 de 2022 de Bucaramanga (data/raw/bucaramanga/normas).
+  Salida:  data/processed/normativo/texto_normas.parquet, el texto anonimizado que se publica.
+Siempre:
+  data/interim/asistente/indice_normas.pkl  índice de búsqueda (local, no se versiona)
+  reports/fase3/evaluacion_asistente.csv    resultado de cada pregunta de control
 
 Las preguntas de control tienen respuesta conocida en el Decreto 0040 de 2022. Se mide si la
 página correcta está entre los fragmentos recuperados y si la respuesta contiene la cifra y la
 cita esperadas. La última pregunta no tiene respuesta en la norma: el asistente debe decirlo.
 
-Uso: python scripts/construir_indice_asistente.py [--reconstruir] [--sin-evaluar]
+Uso: python scripts/construir_indice_asistente.py [--actualizar-corpus] [--sin-evaluar]
+                                                    [--solo N ...]
 """
 
 from __future__ import annotations
@@ -26,11 +30,10 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 
 from ica.asistente.rag import (  # noqa: E402
-    RUTA_INDICE,
+    RUTA_CORPUS,
+    actualizar_corpus,
     cargar_indice,
     citas_no_respaldadas,
-    construir_indice,
-    documentos_del_corpus,
     responder,
 )
 
@@ -88,7 +91,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--sin-evaluar", action="store_true")
     parser.add_argument(
-        "--reconstruir", action="store_true", help="ignora el índice guardado aunque esté vigente"
+        "--actualizar-corpus",
+        action="store_true",
+        help="relee los PDF de data/raw y regenera el texto publicado de las normas",
     )
     parser.add_argument(
         "--solo",
@@ -99,11 +104,15 @@ def main() -> None:
     args = parser.parse_args()
 
     inicio = time.time()
-    pares = documentos_del_corpus()
-    indice = construir_indice(pares) if args.reconstruir else cargar_indice(RUTA_INDICE)
+    if args.actualizar_corpus:
+        actualizar_corpus()
+        print(f"Corpus actualizado: {RUTA_CORPUS.relative_to(RAIZ)}")
+    indice = cargar_indice()
+    if indice is None:
+        sys.exit("No existe el corpus publicado; ejecute con --actualizar-corpus.")
     frag = indice.fragmentos
     print(
-        f"{len(pares)} normas; {frag['documento'].nunique()} con texto; "
+        f"{frag['documento'].nunique()} normas con texto; "
         f"{frag['codigo_dane'].nunique()} municipios; {len(frag):,} fragmentos "
         f"({time.time() - inicio:.0f} s)"
     )

@@ -31,13 +31,22 @@ import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from ica.config import DIR_ACUERDOS, DIR_INTERIM, DIR_RAW, DIR_REPORTES, GROQ_MODEL, groq_api_key
+from ica.config import (
+    DIR_ACUERDOS,
+    DIR_INTERIM,
+    DIR_PROCESSED,
+    DIR_RAW,
+    DIR_REPORTES,
+    GROQ_MODEL,
+    groq_api_key,
+)
 from ica.extraccion.documentos import Fragmento, leer_pdf
 
 RUTA_INDICE = DIR_INTERIM / "asistente" / "indice_normas.pkl"
+RUTA_CORPUS = DIR_PROCESSED / "normativo" / "texto_normas.parquet"
 DIR_TEXTOS = DIR_INTERIM / "asistente" / "textos"
 # Se incrementa al cambiar la fragmentación, las etiquetas o el análisis del texto.
-VERSION_INDICE = 2
+VERSION_INDICE = 3
 RUTA_INVENTARIO = DIR_REPORTES / "fase1" / "inventario_acuerdos.csv"
 NORMAS_PROPIAS = {
     68001: DIR_RAW / "bucaramanga" / "normas" / "decreto_0040_2022_regimen_tributario.pdf"
@@ -251,12 +260,6 @@ class Indice:
         return [self._recuperado(f, puntajes[f]) for f in elegidas]
 
 
-def huella_corpus(pares: list[tuple[int, Path]]) -> str:
-    """Identifica los documentos y la forma de procesarlos; si cambia, el índice se rehace."""
-    texto = f"v{VERSION_INDICE}|" + "|".join(f"{c}:{p.name}:{p.stat().st_size}" for c, p in pares)
-    return hashlib.sha256(texto.encode()).hexdigest()[:12]
-
-
 LARGO_RAIZ = 6
 _PALABRA = re.compile(r"[a-z0-9]+")
 
@@ -310,32 +313,92 @@ def indice_desde_corpus(corpus: pd.DataFrame, huella: str = "") -> Indice:
     )
     seccion = corpus["seccion"].fillna("") if "seccion" in corpus else ""
     matriz = vectorizador.fit_transform(seccion + " " + corpus["texto"]).tocsr()
+    # Términos descartados por frecuencia: no se usan al buscar y ocupan cientos de MB.
+    vectorizador.stop_words_ = None
     return Indice(corpus.reset_index(drop=True), vectorizador, matriz, huella)
 
 
-def construir_indice(
-    pares: list[tuple[int, Path]] | None = None, ruta: Path | None = RUTA_INDICE
-) -> Indice:
+# Cualquier palabra con «@»: incluye correos deformados por el OCR («concejo@hotm.il.com»).
+_CORREO = re.compile(r"[^\s\[\]]*@[^\s\[\]]+")
+# Celulares (10 dígitos que empiezan por 3) y fijos solo cuando los precede una etiqueta,
+# para no confundirlos con números de normas o artículos.
+_CELULAR = re.compile(r"(?:\(?\+?57\)?\s*)?\b3\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b")
+_FIJO = re.compile(
+    r"(?i)\b(tel[ée]fonos?|telefax|tel|fax|pbx|conmutador)(\.?\s*:?\s*)"
+    r"(?:\(?\+?\d{1,3}\)?[\s.-]*)?\d[\d\s.-]{5,12}\d"
+)
+_DOCUMENTO = re.compile(
+    r"(?i)\b(?:c\.\s?c\.|c[ée]dula(?: de ciudadan[íi]a)?)\s*(?:n[o°º]\.?\s*)?\d[\d.,]{5,}"
+)
+
+
+def anonimizar(texto: str) -> str:
+    """Retira del texto publicado correos, teléfonos y números de cédula.
+
+    Las normas son públicas, pero sus encabezados traen datos de contacto y algunas actas
+    números de identificación; nada de eso es necesario para consultar el ICA.
+    """
+    texto = _CORREO.sub("[correo]", texto)
+    texto = _DOCUMENTO.sub("[documento]", texto)
+    texto = _FIJO.sub(r"\1\2[teléfono]", texto)
+    return _CELULAR.sub("[teléfono]", texto)
+
+
+def exportar_corpus(corpus: pd.DataFrame, ruta: Path = RUTA_CORPUS) -> Path:
+    """Escribe el texto de las normas, anonimizado, como parte del conjunto publicado."""
+    publicado = corpus.assign(texto=corpus["texto"].map(anonimizar))
+    publicado = publicado[["codigo_dane", "documento", "etiqueta", "pagina", "seccion", "texto"]]
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    publicado.to_parquet(ruta, index=False, compression="zstd")
+    return ruta
+
+
+def huella_archivo(ruta: Path) -> str:
+    """Identifica el corpus publicado y la versión del índice; si cambia, el índice se rehace."""
+    digest = hashlib.sha256(f"v{VERSION_INDICE}|".encode())
+    digest.update(ruta.read_bytes())
+    return digest.hexdigest()[:12]
+
+
+def actualizar_corpus(pares: list[tuple[int, Path]] | None = None) -> pd.DataFrame:
+    """Relee las normas en PDF (``data/raw``) y regenera el corpus publicado."""
     pares = documentos_del_corpus() if pares is None else pares
-    indice = indice_desde_corpus(construir_corpus(pares), huella_corpus(pares))
-    if ruta is not None:
-        ruta.parent.mkdir(parents=True, exist_ok=True)
-        with ruta.open("wb") as fh:
-            pickle.dump(indice, fh)
-    return indice
+    corpus = construir_corpus(pares)
+    if corpus.empty:
+        raise FileNotFoundError("No hay normas con texto en data/raw para construir el corpus.")
+    exportar_corpus(corpus)
+    return corpus
 
 
-def cargar_indice(ruta: Path = RUTA_INDICE) -> Indice | None:
-    """Carga el índice guardado si corresponde al corpus actual; si no, lo construye."""
-    pares = documentos_del_corpus()
-    if ruta.exists():
-        with ruta.open("rb") as fh:
-            indice = pickle.load(fh)
-        if not pares or getattr(indice, "huella", "") == huella_corpus(pares):
-            return indice
-    if not pares:
+def cargar_indice(
+    ruta_corpus: Path = RUTA_CORPUS, ruta_indice: Path | None = RUTA_INDICE
+) -> Indice | None:
+    """Índice de búsqueda del corpus publicado.
+
+    Solo necesita ``texto_normas.parquet``, que está en el repositorio: en Streamlit Cloud el
+    índice se construye la primera vez y en local se guarda en ``data/interim`` para reutilizarlo
+    mientras el corpus no cambie.
+    """
+    if not ruta_corpus.exists():
         return None
-    return construir_indice(pares, ruta)
+    huella = huella_archivo(ruta_corpus)
+    if ruta_indice is not None and ruta_indice.exists():
+        try:
+            with ruta_indice.open("rb") as fh:
+                indice = pickle.load(fh)
+            if getattr(indice, "huella", "") == huella:
+                return indice
+        except Exception:  # índice de otra versión de las librerías: se reconstruye
+            pass
+    indice = indice_desde_corpus(pd.read_parquet(ruta_corpus), huella)
+    if ruta_indice is not None:
+        try:
+            ruta_indice.parent.mkdir(parents=True, exist_ok=True)
+            with ruta_indice.open("wb") as fh:
+                pickle.dump(indice, fh)
+        except OSError:  # sistema de archivos de solo lectura: se usa en memoria
+            pass
+    return indice
 
 
 def describir_seccion(seccion: str) -> str:
