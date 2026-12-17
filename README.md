@@ -7,6 +7,9 @@ de la calidad de los datos en el desempeño de modelos de *machine learning* par
 Trabajo de grado — Tecnología en Desarrollo de Sistemas Informáticos, Unidades Tecnológicas de
 Santander (UTS). Grupo de Investigación en Ingeniería del Software (GRIIS). Propuesta 65-2026-188.
 
+**Plataforma en línea:** [ica-en-cifras.streamlit.app](https://ica-en-cifras.streamlit.app)
+(Streamlit Community Cloud, rama `main`).
+
 **Pregunta de investigación.** ¿En qué medida la curaduría y estandarización de los datos del ICA
 influyen en el desempeño de modelos de *machine learning* para predecir su recaudo en Bucaramanga?
 
@@ -206,7 +209,8 @@ mal registrado a los pronósticos posteriores. El análisis está en
 
 Cada parte del conjunto se regenera con su script; los PDF y reportes originales quedan en
 `data/raw` (local) y en el repositorio solo se publica lo que está en `data/processed`. El trabajo se
-hace en la rama `dev`; la plataforma publicada en Streamlit Community Cloud sigue la rama `main`,
+hace en la rama `dev`; la plataforma publicada en Streamlit Community Cloud
+([ica-en-cifras.streamlit.app](https://ica-en-cifras.streamlit.app)) sigue la rama `main`,
 de modo que al llevar los cambios a `main` se vuelve a desplegar sola y reconstruye el índice del
 asistente si cambió el texto de las normas. La clave de Groq se guarda en los *Secrets* de la
 aplicación en Streamlit Cloud (`GROQ_API_KEY = "..."`), nunca en el repositorio.
