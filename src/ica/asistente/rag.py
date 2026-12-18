@@ -296,13 +296,19 @@ def citas_no_respaldadas(texto: str, recuperados: list[Recuperado]) -> list[str]
     Es la verificación de fidelidad: una cita que no corresponde a un fragmento entregado al
     modelo (p. ej. un número de artículo puesto como página) se señala al usuario.
     """
-    texto = re.sub(r"[\u00a0\u2009\u202f]", " ", texto)
-    validas = {(r.etiqueta.lower(), r.pagina) for r in recuperados}
+    validas = {(_comparable(r.etiqueta), r.pagina) for r in recuperados}
     return [
         m.group(0)
         for m in _CITA.finditer(texto)
-        if (m.group(1).strip().lower(), int(m.group(2))) not in validas
+        if (_comparable(m.group(1)), int(m.group(2))) not in validas
     ]
+
+
+def _comparable(etiqueta: str) -> str:
+    """Etiqueta sin variantes tipográficas: el modelo a veces cambia guiones y espacios."""
+    etiqueta = re.sub(r"[\u2010-\u2015\u2212]", "-", etiqueta)
+    etiqueta = re.sub(r"[\s\u00a0\u2009\u202f]+", " ", etiqueta)
+    return etiqueta.strip().lower()
 
 
 def indice_desde_corpus(corpus: pd.DataFrame, huella: str = "") -> Indice:
@@ -435,17 +441,8 @@ def huella_asistente(modelo: str = GROQ_MODEL) -> str:
     return hashlib.sha256("|".join(partes).encode()).hexdigest()[:10]
 
 
-def responder(
-    pregunta: str,
-    indice: Indice,
-    codigo_dane: int,
-    municipio: str,
-    historial: list[dict] | None = None,
-    k: int = 6,
-    cliente=None,
-    modelo: str = GROQ_MODEL,
-) -> tuple[str, list[Recuperado]]:
-    recuperados = indice.buscar(pregunta, codigo_dane, k, contiguos=3)
+def consultar_modelo(mensajes: list[dict], cliente=None, modelo: str = GROQ_MODEL) -> str:
+    """Envía los mensajes al modelo de Groq y devuelve la respuesta con las citas normalizadas."""
     if cliente is None:
         clave = groq_api_key()
         if not clave:
@@ -459,6 +456,33 @@ def responder(
         temperature=0.1,
         # Tope de la respuesta (incluye el razonamiento del modelo): acota el consumo de la cuota.
         max_completion_tokens=4096,
-        messages=mensajes_consulta(pregunta, municipio, recuperados, historial),
+        messages=mensajes,
     )
-    return normalizar_citas((respuesta.choices[0].message.content or "").strip()), recuperados
+    return normalizar_citas((respuesta.choices[0].message.content or "").strip())
+
+
+def responder(
+    pregunta: str,
+    indice: Indice,
+    codigo_dane: int,
+    municipio: str,
+    historial: list[dict] | None = None,
+    k: int = 6,
+    cliente=None,
+    modelo: str = GROQ_MODEL,
+    adicional: Indice | None = None,
+) -> tuple[str, list[Recuperado]]:
+    """Responde con la norma curada del municipio.
+
+    ``adicional`` es el índice de los documentos aportados por usuarios: si se entrega, sus
+    fragmentos más parecidos se suman a los de la norma curada, con su propia etiqueta.
+    """
+    recuperados = indice.buscar(pregunta, codigo_dane, k, contiguos=3)
+    if adicional is not None:
+        extra = adicional.buscar(pregunta, codigo_dane, k=3, contiguos=1)
+        # Posiciones aparte para que, al ordenar, no se intercalen con la norma curada.
+        for r in extra:
+            r.posicion += len(indice.fragmentos)
+        recuperados += extra
+    mensajes = mensajes_consulta(pregunta, municipio, recuperados, historial)
+    return consultar_modelo(mensajes, cliente, modelo), recuperados

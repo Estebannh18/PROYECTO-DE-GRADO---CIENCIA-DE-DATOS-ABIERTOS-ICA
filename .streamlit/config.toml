@@ -30,6 +30,8 @@ borderColor = "#E2DCCF"
 [server]
 headless = true
 enableXsrfProtection = true
+# Tamaño máximo de un documento cargado en «Consultar un documento» (MB).
+maxUploadSize = 50
 
 [client]
 # En la versión pública no se muestran trazas de error (rutas y código internos).

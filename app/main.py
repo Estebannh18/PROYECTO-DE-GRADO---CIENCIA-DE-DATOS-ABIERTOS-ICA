@@ -42,6 +42,7 @@ navegacion = st.navigation(
         ],
         "Consultar": [
             pagina("asistente.py", "Asistente normativo", "forum"),
+            pagina("documento.py", "Consultar un documento", "upload_file"),
             pagina("datos.py", "Descargas y diccionario", "download"),
         ],
         "Proyecto": [
